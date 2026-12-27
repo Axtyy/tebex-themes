@@ -3,8 +3,7 @@ import { skipHydrate } from "pinia";
 import type { BasketAuthMethod, Auth } from "~/types";
 
 export const useAuthStore = defineStore("auth", () => {
-    const appConfig = useAppConfig();
-    const AUTH_STORAGE_KEY = `@${titleCase(appConfig.storeName)}/auth`;
+    const AUTH_STORAGE_KEY = `${useStorageNamespace()}/auth`;
 
     const basketStore = useBasketStore();
 

@@ -1,6 +1,7 @@
 export default defineI18nConfig(() => ({
     legacy: false,
     locale: "en-US",
+    fallbackLocale: "en-US",
     numberFormats: {
         "en-US": {
             currency: {
@@ -19,36 +20,70 @@ export default defineI18nConfig(() => ({
     },
     messages: {
         "en-US": {
-            store_name: "Example Store",
-            play: "example.play.com",
+            header: {
+                store: "Store",
+                packages: "Packages",
+            },
             index: {
+                categories: "Store categories",
+                category_eyebrow: "Shop",
+                empty: "No packages are available right now. Check back soon!",
                 hero: {
-                    title: "Hero Banner",
-                    subtitle: "CHECK OUT THE LATEST OFFERS",
+                    eyebrow: "Official store",
+                    title_suffix: "Store",
+                    instant: "Delivered in-game within minutes",
+                    gift: "Gift any package to a friend",
+                    support: "Every purchase supports the server",
                 },
             },
+            ranks: {
+                eyebrow: "Ranks",
+                most_popular: "Most popular",
+                more_perks: "+{n} more perk | +{n} more perks",
+                compare: "Compare all perks",
+                hide_compare: "Hide comparison",
+                perk: "Perk",
+            },
+            package: {
+                sale: "Sale",
+                subscription: "per period",
+                view: "View {name}",
+                less: "Decrease quantity",
+                more: "Increase quantity",
+            },
+            setup: {
+                title: "Connect your Tebex store",
+                body: "This storefront needs your Tebex public token. Add it to your .env file (or your host's environment variables) and restart.",
+                hint: "Find it in the Tebex creator panel under Integrations > API keys.",
+            },
             buttons: {
-                checkout: "Proceed to Checkout",
-                cart: "Cart | Cart ({n}) | Cart ({n})",
-                add_to_cart: "Add to cart",
-                add_gift_to_cart: "Add Gift to Cart",
+                checkout: "Checkout",
+                add_to_cart: "Add to basket",
+                add_another: "Add another",
+                add_gift_to_cart: "Add gift to basket",
+                buy_rank: "Buy rank",
+                in_basket: "In basket",
                 gift: "Gift",
                 login: "Login",
-                logout: "Log Out",
+                logout: "Log out",
                 copied: "Copied!",
-                home: "Home",
+                copy_ip: "Copy server IP",
+                play_now: "Play now",
+                home: "Website",
                 menu: "Menu",
-                go_to_top: "Go to top",
+                close: "Close",
+                apply: "Apply",
+                remove: "Remove",
             },
             auth: {
                 login: {
-                    title: "Please enter your {gameTypeName} username",
+                    title: "Enter your {gameTypeName} username",
                 },
                 logout: {
                     title: "Are you sure you want to log out?",
                 },
                 login_redirect: {
-                    title: "Click here to login",
+                    title: "Choose how to log in",
                     method: "Login with {name}",
                 },
                 login_complete: {
@@ -57,7 +92,7 @@ export default defineI18nConfig(() => ({
                 username: "Username",
             },
             gift: {
-                input_placeholder: "Recipient {gameTypeName} Username",
+                input_placeholder: "Recipient {gameTypeName} username",
             },
             error: {
                 page_not_found: "Page not found",
@@ -66,7 +101,12 @@ export default defineI18nConfig(() => ({
             },
             footer: {
                 join_our_discord: "Join our Discord",
-                copyright: "© 2024 {storeName}. All rights reserved.",
+                website: "Website",
+                cta_title: "See you in-game",
+                cta_body: "Copy the IP, hop on and enjoy your new perks.",
+                copyright: "© {year} {storeName}. All rights reserved.",
+                not_affiliated:
+                    "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.",
                 tebex: {
                     description:
                         "This website and its checkout process is operated by our online reseller & Merchant of Record, Tebex Limited, who also handles order-related inquiries and refunds.",
@@ -77,14 +117,16 @@ export default defineI18nConfig(() => ({
             },
             messages: {
                 success: {
-                    added_to_cart: "{name} Added to cart",
-                    removed_from_cart: "{name} Removed from cart",
+                    added_to_cart: "{name} added to your basket",
+                    removed_from_cart: "{name} removed from your basket",
+                    code_applied: "Code applied",
                 },
             },
             sidebar: {
                 menu: "Menu",
             },
             titles: {
+                home: "Store",
                 login: "Login",
                 package: "{name}",
             },
@@ -96,16 +138,20 @@ export default defineI18nConfig(() => ({
                 },
             },
             cart: {
-                title: "Cart",
-                empty: "Your cart is empty",
+                title: "Basket",
+                items: "No items | 1 item | {n} items",
+                empty: "Your basket is empty",
+                empty_hint: "Pick a rank or package to get started.",
+                subtotal: "Subtotal",
+                tax: "Tax",
                 total: "Total",
+                coupon: "Coupon code",
+                creator_code: "Creator code",
+                secure: "Secure checkout powered by Tebex",
                 item: {
                     quantity: "x{quantity}",
                     gift_to: "Gift to {username}",
                 },
-            },
-            category: {
-                image_alt: "An image for the {name} category",
             },
         },
         "de-DE": {
@@ -151,8 +197,7 @@ export default defineI18nConfig(() => ({
             },
             error: {
                 page_not_found: "Seite nicht gefunden",
-                cannot_add_package:
-                    "Du kannst dieses Paket nicht kaufen",
+                cannot_add_package: "Du kannst dieses Paket nicht kaufen",
             },
             footer: {
                 join_our_discord: "Tritt unserem Discord bei",
@@ -197,6 +242,6 @@ export default defineI18nConfig(() => ({
             category: {
                 image_alt: "Ein Bild für die Kategorie {name}",
             },
-        }
+        },
     },
 }));

@@ -1,18 +1,6 @@
 declare module "nuxt/schema" {
     interface AppConfig {
-        // Name of the store
-        storeName: string;
-        // ID of the store
-        storeId: number;
-        // URL of main site
-        mainSiteUrl: string;
-        // Discord invite URL
-        discordUrl: string;
-        // Game server IP/Hostname for the store (used for copy IP button)
-        serverIp: string;
-        // Prefix for the <title> tag
-        titlePrefix: string;
-        // Show confetting on payment complete
+        // Show confetti on payment complete
         confetti: boolean;
         // Show cart when item added?
         showCartOnAdd: boolean;
@@ -20,6 +8,10 @@ declare module "nuxt/schema" {
         auth: boolean;
         // Auth external?
         authExternal: boolean;
+        // Game name shown in login/gift prompts
+        gameTypeName: string;
+        // Accent colours for rank cards, cheapest first
+        rankColors: string[];
     }
 }
 

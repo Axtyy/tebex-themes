@@ -60,17 +60,18 @@ const emit = defineEmits<{
 .cart-item {
     display: flex;
     align-items: center;
-    padding: 16px;
+    padding: 12px;
     width: 100%;
-    border-bottom: $border-bottom;
+    border: 1px solid var(--line);
     background-color: $cart-item-bg;
     border-radius: $cart-item-border-radius;
     @include tools.text-contrast($cart-item-bg);
 
     &__name {
-        font-size: $cart-item-name-font-size;
+        font-size: 1rem;
         font-weight: $cart-item-name-font-weight;
-        margin: 0;
+        margin: 0 0 2px;
+        color: var(--white);
     }
 
     &__image {
@@ -85,7 +86,7 @@ const emit = defineEmits<{
         img {
             width: 100%;
             height: 100%;
-            object-fit: cover;
+            object-fit: contain;
         }
     }
 
@@ -107,8 +108,9 @@ const emit = defineEmits<{
     }
 
     &__quantity {
-        color: $cart-item-quantity-color;
-        font-size: 18px;
+        color: var(--text-dim);
+        font-size: 0.85rem;
+        font-weight: 700;
     }
 
     &__remove {

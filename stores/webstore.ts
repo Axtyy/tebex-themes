@@ -14,7 +14,6 @@ export const useWebstoreStore = defineStore("webstore", () => {
 
     // Check if the webstore requires external authentication
     const requiresExternalAuth = computed(() => {
-        console.log(webstore.value?.platform_type);
         return webstore.value?.platform_type.includes("Minecraft");
     });
 

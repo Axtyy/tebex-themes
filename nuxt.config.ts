@@ -13,31 +13,40 @@ export default defineNuxtConfig({
     ],
     googleFonts: {
         families: {
-            Lato: true,
+            Inter: [400, 500, 600, 700],
+            Rubik: [600, 700, 800, 900],
         },
+        display: "swap",
     },
-    // Runtime config is overridden by .env variables
+    // Every value here can be set with an env variable at build or run time.
+    // runtimeConfig.public.foo <-> NUXT_PUBLIC_FOO. See .env.example.
     runtimeConfig: {
-        // NOTE: This should never be moved to public or app config as it is private
-        apiPrivateKey: "",
-
-        // Config that will be exposed to the client
         public: {
-            apiPublicKey: "yy7-6e7fe0ee11b433a4a3eb5d8f619848a4d235f2e4",
+            // Tebex public token (Creator panel > Integrations > API keys).
+            // Public by design, safe to ship to the browser.
+            apiPublicKey: "",
             apiBaseUrl: "https://headless.tebex.io",
+
+            // Branding. Empty values fall back to your Tebex webstore name/logo.
+            storeName: "",
+            logoUrl: "",
+            tagline: "Ranks, keys and perks for the whole network",
+            serverIp: "play.yourserver.net",
+            discordUrl: "",
+            mainSiteUrl: "",
+            heroImage: "",
+
+            // Comma separated category ids shown as rank cards with a perks
+            // comparison. If empty, any category with "rank" in its name is used.
+            rankCategoryIds: "",
+            // Package id that gets the "Most popular" badge (optional).
+            featuredPackageId: "",
         },
     },
     imports: {
         dirs: ["services"],
     },
     nitro: {
-        // You may wish to use different cache settings for development and production
-        // storage: {
-        //     cache: cacheProduction,
-        // },
-        // devStorage: {
-        //     cache: cacheDevelopment,
-        // },
         esbuild: {
             options: {
                 target: "esnext",
@@ -46,6 +55,8 @@ export default defineNuxtConfig({
     },
     app: {
         head: {
+            htmlAttrs: { lang: "en" },
+            meta: [{ name: "theme-color", content: "#090b10" }],
             script: [{ src: "https://js.tebex.io/v/1.0.0.js", async: true }],
         },
     },

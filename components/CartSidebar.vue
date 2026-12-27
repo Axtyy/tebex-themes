@@ -1,16 +1,22 @@
 <template>
-    <Sidebar v-model="isActive">
+    <Sidebar v-model="isActive" class="basket">
         <template #header>
-            <Button
-                class="cart__close"
-                variant="clear"
-                @click="uiStore.toggleItem('cart-sidebar')"
-                icon="close"
-            ></Button>
-
-            <h4 class="cart__title">
-                {{ $t("cart.title") }}
-            </h4>
+            <div class="basket__head">
+                <div>
+                    <h4 class="basket__title">{{ $t("cart.title") }}</h4>
+                    <span class="basket__sub">
+                        {{ $t("cart.items", itemCount) }}
+                    </span>
+                </div>
+                <button
+                    type="button"
+                    class="btn-icon"
+                    :aria-label="$t('buttons.close')"
+                    @click="uiStore.toggleItem('cart-sidebar')"
+                >
+                    <Icon name="close" size="18px" />
+                </button>
+            </div>
         </template>
 
         <Cart
@@ -20,27 +26,42 @@
         />
 
         <template #actions>
-            <div
-                v-if="basketStore.basket?.total_price"
-                class="cart__total d-flex justify-space-between my-6"
-            >
-                <span>{{ $t("cart.total") }}</span>
-                <span>
-                    {{ $n(basketStore.basket.total_price, "currency") }}
-                </span>
+            <BasketCodes v-if="itemCount > 0" />
+
+            <div v-if="basketStore.basket?.total_price" class="basket__totals">
+                <div class="basket__row">
+                    <span>{{ $t("cart.subtotal") }}</span>
+                    <span>{{
+                        $n(basketStore.basket.base_price, "currency")
+                    }}</span>
+                </div>
+                <div v-if="basketStore.basket.sales_tax" class="basket__row">
+                    <span>{{ $t("cart.tax") }}</span>
+                    <span>{{
+                        $n(basketStore.basket.sales_tax, "currency")
+                    }}</span>
+                </div>
+                <div class="basket__row basket__row--total">
+                    <span>{{ $t("cart.total") }}</span>
+                    <span>{{
+                        $n(basketStore.basket.total_price, "currency")
+                    }}</span>
+                </div>
             </div>
 
-            <Button
+            <button
+                type="button"
+                class="btn-store btn-store--lg basket__checkout"
                 :disabled="
                     !basketStore.basket?.ident ||
                     basketStore.basket.packages.length === 0
                 "
                 @click="checkout"
-                block
-                variant="success"
             >
                 {{ $t("buttons.checkout") }}
-            </Button>
+                <Icon name="arrow-right" size="18px" />
+            </button>
+            <p class="basket__secure">{{ $t("cart.secure") }}</p>
         </template>
     </Sidebar>
 </template>
@@ -66,6 +87,13 @@ const isActive = computed({
 
 const { t } = useI18n();
 const appConfig = useAppConfig();
+
+const itemCount = computed(() =>
+    (basketStore.basket?.packages ?? []).reduce(
+        (total, item) => total + (item.in_basket?.quantity ?? 1),
+        0,
+    ),
+);
 
 const celerate = () => {
     // do this for 300 miliseconds
@@ -164,20 +192,62 @@ if (appConfig.showCartOnAdd) {
 </script>
 
 <style lang="scss" scoped>
-@use "~/assets/styles/settings" as *;
+.basket {
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+    }
 
-.cart__title {
-    margin-inline: auto;
-    font-weight: bold;
-    color: $c-800;
-}
+    &__title {
+        font-family: var(--font-display);
+        font-weight: 900;
+        font-size: 1.5rem;
+        text-transform: uppercase;
+        margin: 0;
+        line-height: 1.2;
+    }
 
-.cart__close {
-    position: absolute;
-    color: $c-800;
-}
+    &__sub {
+        color: var(--text-dim);
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
 
-.cart__total {
-    font-size: 1.5rem;
+    &__totals {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 16px 0;
+        margin-top: 4px;
+        border-top: 1px solid var(--line);
+    }
+
+    &__row {
+        display: flex;
+        justify-content: space-between;
+        color: var(--text-soft);
+        font-size: 0.92rem;
+
+        &--total {
+            margin-top: 4px;
+            color: var(--white);
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1.3rem;
+        }
+    }
+
+    &__checkout {
+        width: 100%;
+    }
+
+    &__secure {
+        margin: 10px 0 0;
+        text-align: center;
+        font-size: 0.78rem;
+        color: var(--muted);
+    }
 }
 </style>

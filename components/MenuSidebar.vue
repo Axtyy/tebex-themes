@@ -1,60 +1,68 @@
 <template>
-    <Sidebar
-        v-if="categories && categories.length > 3"
-        v-model="isActive"
-        position="left"
-    >
+    <Sidebar v-model="isActive" position="left" class="menu">
         <template #header>
-            <h4 class="menu__title">
-                {{ $t("sidebar.menu") }}
-            </h4>
-
-            <Button
-                class="menu__close"
-                variant="clear"
-                @click="uiStore.toggleItem('menu-sidebar')"
-                icon="close"
-            ></Button>
+            <div class="menu__head">
+                <h4 class="menu__title">{{ $t("sidebar.menu") }}</h4>
+                <button
+                    type="button"
+                    class="btn-icon"
+                    :aria-label="$t('buttons.close')"
+                    @click="uiStore.toggleItem('menu-sidebar')"
+                >
+                    <Icon name="close" size="18px" />
+                </button>
+            </div>
         </template>
 
-        <div class="d-flex flex-column ga-5 px-5 w-100">
-            <Button
+        <div class="menu__list">
+            <NuxtLink
                 v-for="category in categories"
                 :key="category.id"
-                block
+                :to="{ hash: `#${titleCase(category.name)}` }"
+                class="menu__item"
                 @click="uiStore.toggleItem('menu-sidebar', false)"
-                tag="a"
-                :to="{
-                    hash: `#${titleCase(category.name)}`,
-                }"
-                size="lg"
-                variant="tertiary"
-                class="category__button"
             >
-                <template #prepend>
-                    <NuxtImg
-                        v-if="category.packages[0].image"
-                        :src="category.packages[0].image"
-                        :alt="category.name"
-                        width="50px"
-                        height="50px"
-                        loading="lazy"
-                    ></NuxtImg>
-                </template>
+                <img
+                    v-if="category.packages[0]?.image"
+                    :src="category.packages[0].image"
+                    alt=""
+                    loading="lazy"
+                />
+                <span>{{ category.name }}</span>
+                <Icon name="arrow-right" size="16px" />
+            </NuxtLink>
 
-                {{ category.name }}
-            </Button>
+            <div class="menu__links">
+                <a
+                    v-if="site.mainSiteUrl"
+                    :href="site.mainSiteUrl"
+                    class="menu__link"
+                >
+                    <Icon name="globe" size="18px" /> {{ $t("footer.website") }}
+                </a>
+                <a
+                    v-if="site.discordUrl"
+                    :href="site.discordUrl"
+                    target="_blank"
+                    rel="noopener"
+                    class="menu__link"
+                >
+                    <Icon name="discord" size="18px" /> Discord
+                </a>
+                <ServerIp v-if="site.serverIp" :ip="site.serverIp" compact />
+            </div>
         </div>
     </Sidebar>
 </template>
 
 <script setup lang="ts">
 const uiStore = useUIStore();
-
+const site = useSiteConfig();
 const categoryStore = useCategoryStore();
-const { data: categories } = await useAsyncData("categories", () => {
-    return categoryStore.fetchCategories();
-});
+
+const categories = computed(() =>
+    categoryStore.categories.filter((category) => category.packages?.length),
+);
 
 const isActive = computed({
     get() {
@@ -67,21 +75,77 @@ const isActive = computed({
 </script>
 
 <style lang="scss" scoped>
-@use "~/assets/styles/settings" as *;
+.menu {
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+    }
 
-.menu__title {
-    margin-inline: auto;
-    font-weight: bold;
-    color: $c-800;
-}
+    &__title {
+        font-family: var(--font-display);
+        font-weight: 900;
+        font-size: 1.5rem;
+        text-transform: uppercase;
+        margin: 0;
+    }
 
-.menu__close {
-    position: absolute;
-    right: 20px;
-}
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+        padding: 0 24px;
+    }
 
-.category__button {
-    justify-content: flex-start;
-    font-size: 20px;
+    &__item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 14px 10px 10px;
+        border-radius: 12px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        color: var(--white);
+        text-decoration: none;
+        font-weight: 700;
+
+        img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: var(--panel-2);
+            padding: 3px;
+        }
+
+        span {
+            flex: 1;
+        }
+
+        svg {
+            color: var(--muted);
+        }
+    }
+
+    &__links {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+    }
+
+    &__link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 4px;
+        color: var(--text-soft);
+        text-decoration: none;
+        font-weight: 600;
+    }
 }
 </style>

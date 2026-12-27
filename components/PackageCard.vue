@@ -1,277 +1,187 @@
 <template>
-    <div :class="classes" :style="style">
-        <div class="package-card__inner">
-            <div
-                class="package-card__image"
-                @click="$router.push(`/package/${pkg.id}`)"
-            >
-                <NuxtImg
-                    v-if="pkg.image"
-                    :src="pkg.image"
-                    alt="Package image"
-                    width="220px"
-                    loading="lazy"
-                />
-            </div>
+    <article class="package-card">
+        <button
+            type="button"
+            class="package-card__media"
+            @click="details"
+            :aria-label="$t('package.view', { name: pkg.name })"
+        >
+            <span v-if="pkg.discount > 0" class="package-card__badge">
+                <Icon name="tag" size="14px" />
+                {{ $t("package.sale") }}
+            </span>
+            <img
+                v-if="pkg.image"
+                :src="pkg.image"
+                :alt="pkg.name"
+                loading="lazy"
+            />
+            <span v-else class="package-card__placeholder">
+                {{ pkg.name.charAt(0) }}
+            </span>
+        </button>
 
-            <div
-                class="package-card__details"
-                @click="$router.push(`/package/${pkg.id}`)"
-            >
-                <div class="package-card__meta">
-                    <h5>{{ pkg.name }}</h5>
-                    <h6>
-                        {{
-                            $n(
-                                mapQuantityToPackage(quantity ?? 1).base_price,
-                                "currency",
-                            )
-                        }}
-                    </h6>
-                    <slot>
-                        <p
-                            v-if="showDescription && pkg.description"
-                            v-html="pkg.description"
-                        ></p>
-                    </slot>
-                </div>
-            </div>
+        <div class="package-card__body">
+            <h3 class="package-card__name" @click="details">{{ pkg.name }}</h3>
+            <p v-if="summary" class="package-card__summary">{{ summary }}</p>
+            <PriceTag :pkg="pkg" class="package-card__price" />
+        </div>
 
+        <div class="package-card__actions">
             <ClientOnly>
-                <PackageActions
-                    v-model:quantity="quantity"
-                    :hide-options="!!hideOptions"
-                    :hide-gift-button="pkg.disable_gifting"
-                    :stacked="!!actionsStacked"
-                    @add-to-cart="action('addToCart', $event)"
-                    @gift="action('gift')"
-                    :loading="loadingAction"
-                />
+                <button
+                    type="button"
+                    :class="['btn-store', { 'btn-store--done': inBasket }]"
+                    :disabled="loading"
+                    @click="add()"
+                >
+                    <Loader v-if="loading" size="18px" />
+                    <template v-else>
+                        <Icon :name="inBasket ? 'check' : 'plus'" size="18px" />
+                        {{
+                            inBasket
+                                ? $t("buttons.add_another")
+                                : $t("buttons.add_to_cart")
+                        }}
+                    </template>
+                </button>
+                <button
+                    v-if="!pkg.disable_gifting"
+                    type="button"
+                    class="btn-icon"
+                    :title="$t('buttons.gift')"
+                    :aria-label="$t('buttons.gift')"
+                    @click="gift"
+                >
+                    <Icon name="gift" size="18px" />
+                </button>
+                <template #fallback>
+                    <button type="button" class="btn-store" disabled>
+                        {{ $t("buttons.add_to_cart") }}
+                    </button>
+                </template>
             </ClientOnly>
         </div>
-    </div>
+    </article>
 </template>
 
 <script setup lang="ts">
 import type { Package } from "~/types";
 
-interface PackageCardProps {
-    pkg: Package;
-    /**
-     * A map of package id to quantity
-     */
-    quantityMap?: Record<number, Package>;
-    showDescription?: boolean;
-    hideOptions?: boolean;
-    actionsStacked?: boolean;
-    row?: boolean;
-    width?: string;
-}
+const props = defineProps<{ pkg: Package }>();
 
-const props = withDefaults(defineProps<PackageCardProps>(), {
-    showDescription: false,
-});
-const slots = defineSlots();
-const emit = defineEmits(["addToCart"]);
+const { add, gift, details, loading, inBasket } = usePackageActions(
+    () => props.pkg,
+);
 
-const basketStore = useBasketStore();
-const router = useRouter();
-
-const classes = computed(() => ({
-    "package-card": true,
-    "package-card--details":
-        props.showDescription && (!!props.pkg.description || !!slots.default),
-    "package-card--row": props.row,
-}));
-
-const style = computed(() => ({
-    width: props.width,
-}));
-
-const loadingAction = reactive<Record<string, boolean>>({
-    addToCart: false,
-    gift: false,
-});
-
-const setLoading = (key: string, value: boolean) => {
-    loadingAction[key] = value;
-
-    // If after some time the action is still loading, set it to false
-    setTimeout(() => {
-        if (loadingAction[key]) {
-            loadingAction[key] = false;
-        }
-    }, 3000);
-};
-
-/**
- * Maps the quantity to the package id, if you have a quantity map.
- * This allows you to have multiple packages with different quantities and prices
- */
-const mapQuantityToPackage = (quantity: number): Package => {
-    if (typeof props.quantityMap === "undefined") {
-        return props.pkg;
-    }
-
-    return props.quantityMap[quantity] ?? props.pkg;
-};
-
-// Emits the action event for the package
-const action = async (key: "gift" | "addToCart", value?: number) => {
-    setLoading(key, true);
-
-    if (key === "addToCart" && value) {
-        let quantity = value;
-
-        const pkg = mapQuantityToPackage(quantity);
-
-        if (pkg.id !== props.pkg.id) {
-            quantity = 1;
-        }
-
-        await basketStore.addPackageToBasket(pkg.id, quantity);
-
-        emit("addToCart", quantity);
-    } else if (key === "gift" && !props.pkg.disable_gifting) {
-        await router.push(`/package/${props.pkg.id}/gift`);
-    }
-
-    setLoading(key, false);
-};
-
-const quantity = ref<number>(1);
+const summary = computed(() => summarize(props.pkg.description, 90));
 </script>
 
 <style lang="scss" scoped>
-@use "~/assets/styles/settings" as *;
-@use "~/assets/styles/tools";
-
 .package-card {
-    $self: &;
-
     display: flex;
+    flex-direction: column;
     height: 100%;
-    width: 100%;
-    cursor: pointer;
+    border-radius: var(--radius);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 
-    &__inner {
-        display: flex;
-        flex-direction: column;
-        background-color: $package-card-bg;
-        padding: $package-card-padding;
-        border-radius: $package-card-border-radius;
-        box-shadow: $package-card-box-shadow;
+    &:hover {
+        transform: translateY(-3px);
+        border-color: var(--line-strong);
+        box-shadow: var(--shadow-lg);
+
+        .package-card__media img {
+            transform: scale(1.06) translateY(-2px);
+        }
+    }
+
+    &__media {
         position: relative;
-        gap: 20px;
-        width: 100%;
-    }
+        display: grid;
+        place-items: center;
+        aspect-ratio: 16 / 11;
+        padding: 22px;
+        border: 0;
+        cursor: pointer;
+        background: radial-gradient(
+                circle at 50% 120%,
+                rgba(255, 178, 30, 0.18),
+                transparent 60%
+            ),
+            linear-gradient(180deg, var(--panel-2), var(--panel));
 
-    .package-actions {
-        margin-top: auto;
-    }
-
-    &__meta {
-        width: 100%;
-        h5 {
-            color: $package-card-name-color;
-            font-weight: $package-card-name-font-weight;
-            margin-bottom: 6px;
+        img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45));
+            transition: transform 0.3s ease;
         }
-
-        h6 {
-            font-size: $package-card-price-font-size;
-            font-weight: 700;
-            color: $package-card-price-color;
-        }
-
-        text-align: $package-card-meta-text-align;
     }
 
-    &__image {
-        display: flex;
+    &__placeholder {
+        font-family: var(--font-display);
+        font-weight: 900;
+        font-size: 3rem;
+        color: var(--line-strong);
+    }
+
+    &__badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        display: inline-flex;
         align-items: center;
-        justify-content: center;
-        padding: 32px;
-        flex-grow: 1;
-        background: $package-card-image-bg;
+        gap: 5px;
+        padding: 4px 9px;
+        border-radius: 7px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        background: var(--danger);
+        color: #fff;
     }
 
-    &__details {
+    &__body {
         display: flex;
         flex-direction: column;
-        padding: $package-card-details-padding;
+        gap: 6px;
+        padding: 16px 18px 6px;
+        flex: 1;
     }
 
-    &--details {
-        margin-top: 0;
-        padding-inline: 0;
-        cursor: initial;
-
-        #{$self}__inner {
-            box-shadow: none;
-        }
-
-        #{$self}__image {
-            position: relative;
-            top: 0;
-            background-color: transparent;
-        }
-
-        #{$self}__details {
-            align-items: center;
-            flex-direction: column;
-
-            @include tools.media-breakpoint-up("sm") {
-                flex-direction: row;
-            }
-            margin-bottom: 30px;
-            gap: 20px;
-        }
-
-        #{$self}__meta {
-            text-align: left;
-
-            h5 {
-                margin-bottom: 20px;
-            }
-        }
+    &__name {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 1.1rem;
+        line-height: 1.3;
+        margin: 0;
+        cursor: pointer;
     }
 
-    &--row {
-        // Only apply styles for large screens
-        @include tools.media-breakpoint-up("lg") {
-            padding-top: 0;
+    &__summary {
+        margin: 0;
+        color: var(--text-dim);
+        font-size: 0.86rem;
+        line-height: 1.45;
+    }
 
-            #{$self}__inner {
-                flex-direction: row;
-                flex-wrap: wrap;
-                align-items: center;
-                gap: 20px;
-                padding: 20px 40px;
-                justify-content: space-between;
-                width: 100%;
-            }
+    &__price {
+        margin-top: auto;
+        padding-top: 8px;
+    }
 
-            #{$self}__image {
-                position: relative;
-                top: 0;
-                flex: 1 1 0;
-                margin-right: 40px;
-                min-width: 85px;
-            }
-
-            #{$self}__meta {
-                display: flex;
-                flex-direction: row;
-                align-items: center;
-                gap: 20px;
-            }
-
-            .package-actions {
-                min-width: 372px;
-                margin-top: 0;
-            }
-        }
+    &__actions {
+        display: flex;
+        gap: 8px;
+        padding: 12px 18px 18px;
     }
 }
 </style>

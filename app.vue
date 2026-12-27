@@ -1,6 +1,6 @@
 <template>
     <Head>
-        <link rel="icon" type="image/x-icon" href="/favicon.png" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     </Head>
 
     <NuxtLayout>
@@ -17,20 +17,23 @@
 import "~/assets/styles/main.scss";
 import { isClient } from "@vueuse/core";
 
-const appConfig = useAppConfig();
+const site = useSiteConfig();
+const runtimeConfig = useRuntimeConfig().public;
 
 useHead({
     titleTemplate: (titleChunk) => {
         return titleChunk
-            ? `${titleChunk} | ${appConfig.titlePrefix}`
-            : appConfig.titlePrefix;
+            ? `${titleChunk} | ${site.value.storeName}`
+            : site.value.storeName;
     },
 });
 
 const webstoreStore = useWebstoreStore();
 
 const { data: webstore } = await useAsyncData("webstore", () =>
-    webstoreStore.fetchWebstore(),
+    runtimeConfig.apiPublicKey
+        ? webstoreStore.fetchWebstore()
+        : Promise.resolve(null),
 );
 
 const { setNumberFormat, locale } = useI18n();

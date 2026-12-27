@@ -1,97 +1,183 @@
 <template>
-    <Hero
-        :title="$t('index.hero.title')"
-        :subtitle="$t('index.hero.subtitle')"
-        image="/sky.png"
-        class="mb-8"
-    />
+    <Hero />
 
-    <div class="container">
-        <div
-            v-if="categories && categories.length > 3"
-            class="row justify-center"
-        >
-            <div
-                class="col-auto"
+    <SetupNotice v-if="!configured" />
+
+    <template v-else-if="categories?.length">
+        <CategoryNav :categories="categories" :active="activeId" />
+
+        <div id="store" class="store container">
+            <section
                 v-for="category in categories"
                 :key="category.id"
+                :id="titleCase(category.name)"
+                :data-category="category.id"
+                class="store__section"
             >
-                <NuxtLink
-                    class="category-link"
-                    tag="a"
-                    :to="{
-                        hash: `#${titleCase(category.name)}`,
-                    }"
-                >
-                    <CategoryCard
-                        :image="category.packages[0].image"
-                        :category="category"
-                    />
-                </NuxtLink>
-            </div>
-        </div>
+                <header class="section-head">
+                    <div>
+                        <span class="section-head__eyebrow">
+                            {{
+                                isRankCategory(category)
+                                    ? $t("ranks.eyebrow")
+                                    : $t("index.category_eyebrow")
+                            }}
+                        </span>
+                        <h2 class="section-head__title">{{ category.name }}</h2>
+                    </div>
+                    <p v-if="category.description" class="section-head__desc">
+                        {{ summarize(category.description, 180) }}
+                    </p>
+                </header>
 
-        <div class="d-flex my-5 w-100"></div>
-
-        <div
-            v-for="category in categories"
-            :key="category.id"
-            :id="titleCase(category.name)"
-            class="category"
-        >
-            <HeaderCard>
-                <NuxtImg
-                    :src="category.packages[0].image"
-                    :alt="category.name"
-                    width="60px"
-                    class="mr-3"
+                <RankShowcase
+                    v-if="isRankCategory(category)"
+                    :packages="category.packages"
                 />
 
-                <h3>{{ category.name }}</h3>
-            </HeaderCard>
-
-            <div class="row">
-                <div
-                    class="col-12 col-sm-6 col-md-4 col-lg-3"
-                    v-for="pkg in category.packages"
-                    :key="pkg.id"
-                >
+                <div v-else class="package-grid">
                     <PackageCard
+                        v-for="pkg in category.packages"
+                        :key="pkg.id"
                         :pkg="pkg"
-                        :row="category.packages.length === 1"
-                        hide-options
                     />
                 </div>
-            </div>
+            </section>
         </div>
+    </template>
+
+    <div v-else-if="pending" class="store container store--state">
+        <Loader size="48px" />
     </div>
 
-    <!-- Holds the login modal -->
+    <div v-else class="store container store--state">
+        <p>{{ $t("index.empty") }}</p>
+    </div>
+
+    <!-- Holds the login / package modals -->
     <NuxtPage />
 </template>
 
 <script lang="ts" setup>
 const { t } = useI18n();
+const site = useSiteConfig();
+const config = useRuntimeConfig().public;
+const configured = computed(() => !!config.apiPublicKey);
 
 useSeoMeta({
-    ogTitle: t("index.hero.title"),
-    description: t("index.hero.subtitle"),
-    ogDescription: t("index.hero.subtitle"),
-    ogImage: "/Eleria.png",
+    title: () => t("titles.home"),
+    ogTitle: () => site.value.storeName,
+    description: () => site.value.tagline,
+    ogDescription: () => site.value.tagline,
+    ogImage: () => site.value.heroImage || site.value.logoUrl || undefined,
     twitterCard: "summary_large_image",
 });
 
+const { isRankCategory } = useRankCategories();
+
 const categoryStore = useCategoryStore();
-const { data: categories } = await useAsyncData("categories", () => {
-    return categoryStore.fetchCategories();
+const { data: categories, pending } = await useAsyncData(
+    "categories",
+    async () => {
+        if (!configured.value) return [];
+        const data = await categoryStore.fetchCategories();
+        // Hide empty categories
+        return data.filter((category) => category.packages?.length);
+    },
+);
+
+// Highlight the category currently on screen in the sticky nav
+const activeId = ref<number | null>(null);
+
+onMounted(() => {
+    if (!categories.value?.length) return;
+    activeId.value = categories.value[0].id;
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            const visible = entries
+                .filter((entry) => entry.isIntersecting)
+                .sort(
+                    (a, b) =>
+                        a.boundingClientRect.top - b.boundingClientRect.top,
+                );
+            if (visible.length) {
+                activeId.value = Number(
+                    (visible[0].target as HTMLElement).dataset.category,
+                );
+            }
+        },
+        { rootMargin: "-140px 0px -55% 0px" },
+    );
+
+    document
+        .querySelectorAll<HTMLElement>("[data-category]")
+        .forEach((el) => observer.observe(el));
+
+    onBeforeUnmount(() => observer.disconnect());
 });
 </script>
 
 <style scoped lang="scss">
-.category {
-    margin-bottom: 40px;
-    &-link {
-        text-decoration: none;
+@use "~/assets/styles/tools";
+
+.store {
+    padding: 40px 20px 80px;
+
+    &--state {
+        display: grid;
+        place-items: center;
+        min-height: 240px;
+        color: var(--text-dim);
     }
+
+    &__section {
+        padding-top: 28px;
+
+        & + & {
+            margin-top: 48px;
+        }
+    }
+}
+
+.section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px 32px;
+    margin-bottom: 26px;
+
+    &__eyebrow {
+        display: block;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 6px;
+    }
+
+    &__title {
+        font-family: var(--font-display);
+        font-weight: 900;
+        font-size: clamp(1.8rem, 4vw, 2.5rem);
+        line-height: 1.05;
+        text-transform: uppercase;
+        margin: 0;
+    }
+
+    &__desc {
+        max-width: 460px;
+        margin: 0;
+        color: var(--text-dim);
+        line-height: 1.5;
+    }
+}
+
+.package-grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
 }
 </style>

@@ -1,37 +1,64 @@
-// You can override the default settings using the SCSS with on the @forward rule for "./settings".
-// More information can be found here https://sass-lang.com/documentation/at-rules/use/#configuration
+// Dark "network store" theme.
+// Change the accent by editing $primary below, or tweak any value from
+// ./settings/_variables.scss. The CSS custom properties in
+// ./elements/_theme-vars.scss are generated from these values.
+// More info: https://sass-lang.com/documentation/at-rules/use/#configuration
 
-//  Example of overriding the default settings:
-//
+@forward "./settings" with (
+  // Base
+  $pure-black: #000000,
+  $pure-white: #ffffff,
 
-// @forward "./settings" with (
-//   // Base settings
-//   $pure-black: #000000,
-//   $pure-white: #ffffff,
+  // Backgrounds
+  $background-100: #090b10,
+  $background-200: #0f1219,
 
-//   // Background
-//   $background-100: #ffffff,
-//   $background-200: #f2f2f2,
+  // Neutral scale (dark to light)
+  $c-100: #141822,
+  $c-200: #1c2130,
+  $c-300: #262d3f,
+  $c-400: #374055,
+  $c-500: #636c82,
+  $c-600: #8a92a6,
+  $c-700: #aab1c2,
+  $c-800: #cfd4df,
+  $c-900: #eceef4,
 
-//   // Colour pallette
-//   $c-100: #e5e5e5,
-//   $c-200: #d1cfc6,
-//   $c-300: #cccccc,
-//   $c-400: #b2b2b2,
-//   $c-500: #7f7f7f,
-//   $c-600: #666666,
-//   $c-700: #4d4d4d,
-//   $c-800: #333333,
-//   $c-900: #1a1a1a,
+  // Accent colours
+  $primary: #ffb21e,
+  $secondary: #1c2130,
+  $success: #22c55e,
+  $danger: #ef4444,
 
-//   $primary: #D81B60,
+  $text-base-color: #e6e9f0,
+  $text-high-emphasis-color: #ffffff,
+  $text-medium-emphasis-color: #aab1c2,
 
-//   $text-high-emphasis-color: #000000,
-//   $text-base-color: #000000,
+  // Shape
+  $border-radius-base: 12px,
+  $btn-border-radius: 10px,
+  $btn-height-base: 44px,
+  $btn-box-shadow-enabled: false,
 
-//   // Components
-//   $modal-close-color: #000000,
-//   $loader-color: rgba(0, 0, 0, 0.6),
-// );
+  // Fonts
+  $font-family: "Inter",
+  $heading-font-family: "Rubik",
 
-@forward "./settings";
+  // Components
+  $input-bg: #0f1219,
+  $input-border-color: #262d3f,
+  $input-border-color-hover: #ffb21e,
+  $input-placeholder-color: #636c82,
+  $input-padding: 12px 14px,
+  $modal-bg: #141822,
+  $modal-close-color: #ffffff,
+  $sidebar-bg: #0f1219,
+  $cart-padding: 0 24px,
+  $cart-item-bg: #141822,
+  $cart-item-image-bg: #1c2130,
+  $cart-item-image-border-radius: 8px,
+  $cart-item-border-radius: 12px,
+  $cart-item-gift-user-color: #ffb21e,
+  $border-bottom-color: rgba(255, 255, 255, 0.04),
+  $loader-color: #ffffff,
+);

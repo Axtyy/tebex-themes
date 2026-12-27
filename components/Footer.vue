@@ -1,48 +1,57 @@
 <template>
-    <div class="footer">
-        <div class="footer__store container">
-            <div class="footer__copyright">
-                <p>
-                    {{
-                        $t("footer.copyright", {
-                            storeName: appConfig.storeName,
-                        })
-                    }}
-                </p>
+    <footer class="footer">
+        <div class="footer__cta container">
+            <div>
+                <h3>{{ $t("footer.cta_title") }}</h3>
+                <p>{{ $t("footer.cta_body") }}</p>
             </div>
-            <div class="footer__links">
-                <PlayButton />
-
-                <Button
-                    v-if="appConfig.discordUrl"
-                    tag="a"
-                    :href="appConfig.discordUrl"
-                    variant="secondary"
-                    prepend-icon="discord"
+            <div class="footer__cta-actions">
+                <ServerIp v-if="site.serverIp" :ip="site.serverIp" compact />
+                <a
+                    v-if="site.discordUrl"
+                    :href="site.discordUrl"
+                    target="_blank"
+                    rel="noopener"
+                    class="footer__discord"
                 >
-                    {{ $t("footer.join_our_discord") }}
-                </Button>
+                    <Icon name="discord" size="18px" />
+                    Discord
+                </a>
+                <a
+                    v-if="site.mainSiteUrl"
+                    :href="site.mainSiteUrl"
+                    class="footer__discord footer__discord--ghost"
+                >
+                    <Icon name="globe" size="18px" />
+                    {{ $t("footer.website") }}
+                </a>
             </div>
         </div>
 
-        <div class="footer__tebex">
-            <div class="footer__tebex-inner container">
-                <div class="footer__tebex-description">
-                    <a
-                        :href="`https://www.tebex.io/?utm_source=store&utm_campaign=${appConfig.storeId}`"
-                    >
-                        <Icon
-                            name="tebex"
-                            width="51px"
-                            :font-controlled="false"
-                        />
-                    </a>
-                    <p>
-                        {{ $t("footer.tebex.description") }}
-                    </p>
-                </div>
+        <div class="footer__bottom container">
+            <div class="footer__legal">
+                <p class="footer__copy">
+                    {{
+                        $t("footer.copyright", {
+                            storeName: site.storeName,
+                            year: new Date().getFullYear(),
+                        })
+                    }}
+                </p>
+                <p class="footer__mojang">{{ $t("footer.not_affiliated") }}</p>
+            </div>
 
-                <div class="footer__tebex__links">
+            <div class="footer__tebex">
+                <a
+                    :href="`https://www.tebex.io/?utm_source=store&utm_campaign=${site.storeId ?? ''}`"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="Tebex"
+                >
+                    <Icon name="tebex" width="51px" :font-controlled="false" />
+                </a>
+                <p>{{ $t("footer.tebex.description") }}</p>
+                <div class="footer__links">
                     <a href="https://checkout.tebex.io/impressum">
                         {{ $t("footer.tebex.impressum") }}
                     </a>
@@ -55,114 +64,127 @@
                 </div>
             </div>
         </div>
-    </div>
+    </footer>
 </template>
 
 <script setup lang="ts">
-const appConfig = useAppConfig();
+const site = useSiteConfig();
 </script>
 
 <style lang="scss" scoped>
-@use "~/assets/styles/settings" as *;
 @use "~/assets/styles/tools";
 
 .footer {
     width: 100%;
-    background-color: $footer-bg;
+    margin-top: 40px;
+    border-top: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--bg-raised), var(--bg));
 
-    &__store {
+    &__cta {
         display: flex;
-        flex-direction: row;
         flex-wrap: wrap;
         align-items: center;
-        margin: 0 auto;
-        width: 100%;
         justify-content: space-between;
-        padding: 16px 20px;
-        gap: 15px;
+        gap: 20px;
+        padding: 40px 20px;
 
-        @include tools.media-breakpoint-up("md") {
-            height: $footer-height;
-            padding: 0 38px;
-        }
-    }
-
-    &__tebex {
-        display: flex;
-        align-items: center;
-        font-family: "Lato";
-        min-height: $footer-tebex-height;
-        background-color: $footer-tebex-bg;
-        color: $footer-tebex-color;
-        font-size: $footer-tebex-font-size;
-
-        &-inner {
-            display: flex;
-            flex-direction: row;
-            flex-wrap: wrap;
-            align-items: center;
-            height: 100%;
-            gap: 20px;
-            width: 100%;
-            margin: 0 auto;
-            padding: 16px 20px;
-
-            @include tools.media-breakpoint-up("md") {
-                padding: 0 38px;
-            }
-        }
-
-        &-description {
-            svg {
-                min-width: 51px;
-            }
-
-            display: flex;
-            align-items: center;
-            gap: 20px;
-
-            p {
-                @include tools.media-breakpoint-up("md") {
-                    max-width: 450px;
-                }
-
-                @include tools.media-breakpoint-up("lg") {
-                    max-width: initial;
-                }
-            }
+        h3 {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: 1.6rem;
+            text-transform: uppercase;
+            margin: 0 0 6px;
+            line-height: 1.2;
         }
 
         p {
-            margin-bottom: 0;
-        }
-
-        &__links {
-            display: flex;
-            width: 100%;
-            justify-content: space-between;
-
-            @include tools.media-breakpoint-up("md") {
-                margin-left: auto;
-                width: auto;
-            }
-            a + a {
-                margin-left: 22px;
-            }
+            margin: 0;
+            color: var(--text-dim);
         }
     }
 
-    &__copyright {
-        p,
-        small {
-            margin-bottom: 0;
-            color: $footer-copyright-color;
+    &__cta-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    &__discord {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 44px;
+        padding: 0 16px;
+        border-radius: 10px;
+        background: #5865f2;
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.9rem;
+        text-decoration: none;
+
+        &--ghost {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            color: var(--white);
+        }
+    }
+
+    &__bottom {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 24px 20px 32px;
+        border-top: 1px solid var(--line);
+        font-size: 0.8rem;
+        color: var(--muted);
+
+        @include tools.media-breakpoint-up("md") {
+            flex-direction: row;
+            justify-content: space-between;
+        }
+
+        p {
+            margin: 0;
+            line-height: 1.5;
+        }
+    }
+
+    &__copy {
+        color: var(--text-dim);
+        font-weight: 600;
+        margin-bottom: 4px !important;
+    }
+
+    &__legal {
+        max-width: 360px;
+    }
+
+    &__tebex {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        column-gap: 16px;
+        row-gap: 10px;
+        align-items: center;
+        max-width: 620px;
+
+        svg {
+            color: var(--text-dim);
         }
     }
 
     &__links {
+        grid-column: 2;
         display: flex;
-        align-items: center;
-        gap: 12px;
+        gap: 18px;
+
+        a {
+            color: var(--text-dim);
+            text-decoration: none;
+
+            &:hover {
+                color: var(--white);
+            }
+        }
     }
 }
 </style>

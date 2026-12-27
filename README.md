@@ -1,143 +1,96 @@
-# Tebex - Headless Store Template
+# Tebex Headless Store
 
-An integration of the Tebex Headless API built upon Nuxt, Vue 3 & Typescript for kickstarting your next store design.
+A dark, network-style web store for Minecraft servers, running on the
+[Tebex Headless API](https://docs.tebex.io/developers/headless-api/overview).
+Your domain and your design, with Tebex handling checkout and payments.
 
-## Demo
+Built with Nuxt 3, Vue 3 and TypeScript. Based on Tebex's official
+[Headless Template](https://github.com/tebexio/Headless-Template) (MIT).
 
-You can view a live demo of this repo by visiting https://tebex-headless-template.pages.dev.
+## What's in it
 
-## ⚡ Setup
-Make sure to install the dependencies:
+- Hero banner with your store name, tagline, one-click "copy server IP" and Discord button
+- Sticky category bar that follows you down the page
+- Rank cards (cheapest to most expensive, each with its own colour) and an
+  expandable perks comparison table
+- Package cards with sale badges, add to basket and gift buttons
+- Package detail modal with quantity picker
+- Basket drawer with coupon and creator code fields, subtotal, tax and total
+- Username login for Minecraft stores, redirect login for other platforms
+- Tebex.js checkout popup, so buyers never leave your site
+- Fully responsive, with a mobile category menu
+
+## Setup
 
 ```bash
-# npm
 npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
-```
-
-Create a .env file
-
-```bash
-cp .env.example .env # Fill out all the necessary fields
-```
-
-## 🔑 Getting your API key
-Head to the [API keys](https://creator.tebex.io/developers/api-keys) page within your creator panel. You'll find a private key and a public token.
-
-Inside your **.env** file, do the following:
-1. Set the `NUXT_PUBLIC_API_PUBLIC_KEY` key to your public token.
-2. Set the `NUXT_API_PRIVATE_KEY` key to your private key.
-
-## ⚙️ Configuring
-Update config in `app.config.ts` with your custom configuration options for your webstore.
-
-## 🎨 Changing the colour scheme 
-There is a default theme for the webstore which is configurable.
-
-Within the `assets/styles/theme.scss` file you can specify variable overrides.
-
-```scss
-// More information can be found here https://sass-lang.com/documentation/at-rules/use/#configuration
-@forward "./settings" with (
-  // Base settings
-  $pure-black: #000000,
-  $pure-white: #ffffff,
-
-  // Background
-  $background-100: #ffffff,
-  $background-200: #f2f2f2,
-
-  // Colour pallette
-  $c-100: #e5e5e5,
-  $c-200: #d1cfc6,
-  $c-300: #cccccc,
-  $c-400: #b2b2b2,
-  $c-500: #7f7f7f,
-  $c-600: #666666,
-  $c-700: #4d4d4d,
-  $c-800: #333333,
-  $c-900: #1a1a1a,
-
-  $text-high-emphasis-color: #000000,
-  $text-base-color: #000000,
-  $modal-close-color: #000000
-);
-```
-
-## 🚀 Deploying 
-Once you're ready to deploy your new store we recommend using a serverless platform such as [Cloudflare Pages](https://pages.cloudflare.com/). They have documentation for [deploying a Nuxt site](https://developers.cloudflare.com/pages/framework-guides/deploy-a-nuxt-site/) which only takes a few minutes to get setup.
-
-As stated in the nuxt documentation the .env file will not be read by the server when deployed. You will need to specifiy these for the server at runtime.
-
-- https://developers.cloudflare.com/pages/configuration/build-configuration/#environment-variables
-- https://nuxt.com/docs/guide/directory-structure/env#production-preview
-
-## 👩‍💻 Development
-
-Start the development server on `http://localhost:3000`:
-
-```bash
-# npm
+cp .env.example .env
 npm run dev
-
-# pnpm
-pnpm run dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
 ```
 
-## Building for Production
+Open http://localhost:3000.
 
-Build the application for production:
+### Environment variables
+
+| Variable | Required | What it does |
+| --- | --- | --- |
+| `NUXT_PUBLIC_API_PUBLIC_KEY` | yes | Your Tebex **public token**. Creator panel > Integrations > API keys. |
+| `NUXT_PUBLIC_STORE_NAME` | no | Store name. Empty = name from your Tebex webstore. |
+| `NUXT_PUBLIC_LOGO_URL` | no | Logo in the header. Empty = Tebex webstore logo, or a simple mark. |
+| `NUXT_PUBLIC_TAGLINE` | no | Line under the hero title. |
+| `NUXT_PUBLIC_SERVER_IP` | no | IP shown on the copy buttons. |
+| `NUXT_PUBLIC_DISCORD_URL` | no | Discord invite. Buttons hide when empty. |
+| `NUXT_PUBLIC_MAIN_SITE_URL` | no | Link back to your main site. |
+| `NUXT_PUBLIC_HERO_IMAGE` | no | Background image for the hero. |
+| `NUXT_PUBLIC_RANK_CATEGORY_IDS` | no | Comma separated category ids to show as rank cards. Empty = any category with "rank" in its name. |
+| `NUXT_PUBLIC_FEATURED_PACKAGE_ID` | no | Package id that gets the "Most popular" badge. |
+
+Only the public token is needed. Never put your Tebex **private** key in this
+project: anything in a storefront can end up in the browser.
+
+### Rank perks
+
+Rank cards and the comparison table read perks from each package's
+description in Tebex. Write the description as a bullet list:
+
+- Green chat prefix
+- /hat command
+- 5 homes
+
+Perks with the same text on several ranks line up in one row of the table,
+so keep shared perks worded the same way on every rank.
+
+### Look and feel
+
+- Colours: `assets/styles/theme.scss` (`$primary` is the gold accent)
+- Rank colours, checkout popup colours, confetti: `app.config.ts`
+- Text: `i18n.config.ts`
+- Favicon: `public/favicon.svg`
+
+## Deploy
+
+### Vercel
+
+1. Import the repo in Vercel. It detects Nuxt on its own.
+2. Add the environment variables above under Project > Settings > Environment Variables.
+3. Deploy.
+
+### Cloudflare Pages / Netlify
+
+Works the same way. Build command `npm run build`. Set the same
+environment variables in the dashboard. The `.env` file is only read
+locally, see the [Nuxt docs](https://nuxt.com/docs/guide/directory-structure/env#production).
+
+## Scripts
 
 ```bash
-# npm
-npm run build
-
-# pnpm
-pnpm run build
-
-# yarn
-yarn build
-
-# bun
-bun run build
+npm run dev       # dev server
+npm run build     # production build
+npm run preview   # preview the production build
+npm run lint      # eslint
 ```
 
-#### Locally preview production build:
+## Credits
 
-```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm run preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
-```
-
-## 🔗 Useful Links
-
-- [Headless API Documentation](https://docs.tebex.io/developers/headless-api/overview)
-- [Tebex.js Documentation](https://docs.tebex.io/developers/tebex.js)
-- [Nuxt](https://nuxt.com/docs)
-- [Vue 3](https://vuejs.org/guide/introduction.html)
-
-## 🙋‍♂️ Support
-For issues relating to this template (https://github.com/tebexio/Headless-Template) please contact [support@tebex.io.](mailto:support@tebex.io)
+Store logic (basket, auth, checkout) comes from Tebex's Headless Template,
+licensed MIT. See `LICENSE`.
