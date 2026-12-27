@@ -213,8 +213,8 @@ const format = (n?: number | null) =>
         padding: 0 12px;
 
         img {
-            max-height: 96px;
-            max-width: 340px;
+            max-height: 100px;
+            max-width: min(400px, 100%);
             object-fit: contain;
             filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.18));
         }

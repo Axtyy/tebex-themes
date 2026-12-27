@@ -1,7 +1,7 @@
 <template>
     <div class="cart-item">
         <div class="cart-item__image">
-            <img :src="item.image" alt="Package Image" />
+            <img :src="packageImage(item)" :alt="item.name" />
         </div>
 
         <div class="cart-item__content">

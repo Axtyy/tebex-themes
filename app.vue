@@ -1,8 +1,4 @@
 <template>
-    <Head>
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    </Head>
-
     <NuxtLayout>
         <NuxtLoadingIndicator />
         <NuxtPage />

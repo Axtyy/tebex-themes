@@ -18,6 +18,7 @@ export const useSiteConfig = () => {
             storeName:
                 (config.storeName as string) || webstore?.name || "Store",
             logoUrl: (config.logoUrl as string) || webstore?.logo || "",
+            markUrl: (config.markUrl as string) || "",
             serverIp: config.serverIp as string,
             discordUrl: config.discordUrl as string,
             communityTagline: config.communityTagline as string,

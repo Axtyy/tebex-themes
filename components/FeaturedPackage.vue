@@ -9,7 +9,7 @@
             <span v-if="value" class="value-badge featured__value">
                 {{ $t("package.value", { value }) }}
             </span>
-            <img v-if="pkg.image" :src="pkg.image" :alt="pkg.name" />
+            <img v-if="image" :src="image" :alt="pkg.name" />
             <span v-else class="featured__placeholder">{{
                 pkg.name.charAt(0)
             }}</span>
@@ -60,6 +60,7 @@ const props = defineProps<{ pkg: Package; category?: Category | null }>();
 const { styleFor } = useCategoryTheme();
 const { add, details, loading, inBasket } = usePackageActions(() => props.pkg);
 const value = computed(() => packageValue(props.pkg.description));
+const image = computed(() => packageImage(props.pkg, props.category));
 </script>
 
 <style lang="scss" scoped>

@@ -6,6 +6,8 @@ declare module "nuxt/schema" {
         categoryColors: [string, string][];
         categoryColorOverrides: Record<string, [string, string]>;
         categoryRibbons: Record<string, string>;
+        categoryArt: { match: string; src: string }[];
+        packageIcons: { match: string; src: string }[];
     }
 }
 

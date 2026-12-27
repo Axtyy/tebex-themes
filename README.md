@@ -35,11 +35,12 @@ The only required one is `NUXT_PUBLIC_API_PUBLIC_KEY`, your Tebex **public token
 
 | What | Where |
 | --- | --- |
-| Logo, name, IP, Discord | `.env` (`NUXT_PUBLIC_LOGO_URL`, ...). Without a logo the store name is drawn as a chunky text logo. |
+| Logo, name, IP, Discord | `.env` (`NUXT_PUBLIC_LOGO_URL`, ...). Defaults to the BeeBlocky art in `public/art`. Set the logo to an empty-looking value only if you want the text logo. |
 | Brand red | `assets/styles/theme.scss` (`$primary`) and `--brand` in `assets/styles/elements/_theme-vars.scss` |
 | Category tile colours | `app.config.ts` > `categoryColors`, or pin one with `categoryColorOverrides` |
 | "New bundle" style ribbon on a tile | `app.config.ts` > `categoryRibbons` |
-| Category art | Set a category image in Tebex. Otherwise the first package image is used. |
+| Category art | `public/art/categories`, matched to categories by name in `app.config.ts` > `categoryArt`. A category image set in Tebex wins. |
+| Package icons | Tebex package image first. Without one, `app.config.ts` > `packageIcons` picks an icon from `public/art/icons` by name, then falls back to the category art. |
 | Text | `i18n.config.ts` |
 
 ### Value badges

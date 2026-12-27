@@ -40,10 +40,11 @@ const { themeFor, ribbonFor } = useCategoryTheme();
 const theme = computed(() => themeFor(props.category));
 const ribbon = computed(() => ribbonFor(props.category));
 
-// Tebex category image first, then the first package with an image
+// Tebex category image first, then bundled art, then the first package image
 const art = computed(
     () =>
         props.category.image_url ||
+        categoryArt(props.category) ||
         props.category.packages.find((p) => p.image)?.image ||
         "",
 );
@@ -129,6 +130,8 @@ const art = computed(
         height: 86%;
 
         img {
+            position: absolute;
+            inset: 0;
             height: 100%;
             width: 100%;
             object-fit: contain;

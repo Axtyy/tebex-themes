@@ -2,7 +2,7 @@
     <Modal v-model="open" width="480px" bare @close="close">
         <div v-if="pkg" class="pm" :style="styleFor(category)">
             <div class="pm__head">
-                <img v-if="pkg.image" :src="pkg.image" :alt="pkg.name" />
+                <img v-if="image" :src="image" :alt="pkg.name" />
                 <span v-else class="pm__placeholder">{{
                     pkg.name.charAt(0)
                 }}</span>
@@ -169,6 +169,9 @@ const pkg = computed<Package | null>(
     () => found.value?.pkg ?? fetched.value ?? null,
 );
 const category = computed(() => found.value?.category ?? null);
+const image = computed(() =>
+    pkg.value ? packageImage(pkg.value, category.value) : "",
+);
 
 // Quantity options: tier packages ("3x Key") if the store has them, else plain quantity
 const grouped = computed(() => {

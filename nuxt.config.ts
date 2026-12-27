@@ -35,10 +35,12 @@ export default defineNuxtConfig({
             apiBaseUrl:
                 env.NUXT_PUBLIC_API_BASE_URL || "https://headless.tebex.io",
 
-            // Branding. Empty values fall back to your Tebex webstore name/logo.
-            storeName: env.NUXT_PUBLIC_STORE_NAME || "",
-            logoUrl: env.NUXT_PUBLIC_LOGO_URL || "",
-            serverIp: env.NUXT_PUBLIC_SERVER_IP || "play.yourserver.net",
+            // Branding. Defaults to the bundled BeeBlocky art in public/art.
+            storeName: env.NUXT_PUBLIC_STORE_NAME || "BeeBlocky",
+            logoUrl: env.NUXT_PUBLIC_LOGO_URL || "/art/logo.webp",
+            // Small square mascot/icon for the sign-in popup
+            markUrl: env.NUXT_PUBLIC_MARK_URL || "/art/bee.webp",
+            serverIp: env.NUXT_PUBLIC_SERVER_IP || "play.beeblocky.com",
             discordUrl: env.NUXT_PUBLIC_DISCORD_URL || "",
             communityTagline:
                 env.NUXT_PUBLIC_COMMUNITY_TAGLINE ||
@@ -73,6 +75,7 @@ export default defineNuxtConfig({
         head: {
             htmlAttrs: { lang: "en" },
             meta: [{ name: "theme-color", content: "#d6264d" }],
+            link: [{ rel: "icon", type: "image/png", href: "/favicon.png" }],
             script: [{ src: "https://js.tebex.io/v/1.0.0.js", async: true }],
         },
     },

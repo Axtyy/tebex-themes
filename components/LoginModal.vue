@@ -3,7 +3,13 @@
         <div class="login">
             <div class="login__logo">
                 <img
-                    v-if="site.logoUrl"
+                    v-if="site.markUrl"
+                    :src="site.markUrl"
+                    :alt="site.storeName"
+                    class="login__mascot"
+                />
+                <img
+                    v-else-if="site.logoUrl"
                     :src="site.logoUrl"
                     :alt="site.storeName"
                 />
@@ -240,6 +246,11 @@ watch(
             max-width: 160px;
             object-fit: contain;
         }
+
+        .login__mascot {
+            max-height: 64px;
+            animation: hover 2.4s ease-in-out infinite;
+        }
     }
 
     &__mark {
@@ -334,6 +345,16 @@ watch(
         display: grid;
         place-items: center;
         padding: 16px;
+    }
+}
+
+@keyframes hover {
+    0%,
+    100% {
+        transform: translateY(0) rotate(-3deg);
+    }
+    50% {
+        transform: translateY(-5px) rotate(3deg);
     }
 }
 

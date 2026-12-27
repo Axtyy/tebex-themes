@@ -6,12 +6,7 @@
 
         <button type="button" class="card__art" @click="details">
             <span class="card__tip">{{ $t("package.click_for_details") }}</span>
-            <img
-                v-if="pkg.image"
-                :src="pkg.image"
-                :alt="pkg.name"
-                loading="lazy"
-            />
+            <img v-if="image" :src="image" :alt="pkg.name" loading="lazy" />
             <span v-else class="card__placeholder">{{
                 pkg.name.charAt(0)
             }}</span>
@@ -89,6 +84,7 @@ const { add, details, loading, inBasket } = usePackageActions(
     () => selected.value,
 );
 const value = computed(() => packageValue(props.pkg.description));
+const image = computed(() => packageImage(props.pkg));
 </script>
 
 <style lang="scss" scoped>

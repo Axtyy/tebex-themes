@@ -73,3 +73,9 @@ body {
   img { max-width: 100%; height: auto; border-radius: var(--radius); }
   a { color: var(--brand); }
 }
+
+// Bundled art is smooth 3D renders, so scale it smoothly even where
+// package images (often tiny pixel icons) are scaled pixelated.
+img[src^="/art/"] {
+  image-rendering: auto !important;
+}

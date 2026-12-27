@@ -25,6 +25,27 @@ export default defineAppConfig({
     // Corner ribbon on a home tile, by category id or slug, e.g. { bundles: "New bundle" }
     categoryRibbons: {} as Record<string, string>,
 
+    // Bundled category art in public/art/categories. A rule matches when any
+    // "|"-separated word appears in the category name or slug. First match
+    // wins. A category image set in Tebex is always used before these.
+    categoryArt: [
+        { match: "key|crate", src: "/art/categories/crate-keys.webp" },
+        { match: "rank|vip", src: "/art/categories/ranks.webp" },
+        { match: "bundle|pack", src: "/art/categories/bundles.webp" },
+        { match: "coin|currency|gem|token|gold|money", src: "/art/categories/currency.webp" },
+        { match: "boost|potion|xp|multiplier", src: "/art/categories/boosters.webp" },
+        { match: "limited|weapon|sword|cosmetic|exclusive", src: "/art/categories/limiteds.webp" },
+    ] as { match: string; src: string }[],
+
+    // Fallback icons for packages that have no image in Tebex, matched on
+    // the package name. Without a match the category art is used.
+    packageIcons: [
+        { match: "legendary|golden|gold key|epic|mythic|rare key", src: "/art/icons/key-legendary.webp" },
+        { match: "key", src: "/art/icons/key-common.webp" },
+        { match: "coin|gem|token", src: "/art/icons/coins.webp" },
+        { match: "boost|xp|potion|multiplier", src: "/art/icons/xp-booster.webp" },
+    ] as { match: string; src: string }[],
+
     // Tebex.js settings see https://docs.tebex.io/developers/tebex.js/integration#config
     tebexJsConfig: {
         theme: "light",
