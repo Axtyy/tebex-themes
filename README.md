@@ -35,7 +35,7 @@ The only required one is `NUXT_PUBLIC_API_PUBLIC_KEY`, your Tebex **public token
 
 | What | Where |
 | --- | --- |
-| Logo, name, IP, Discord | `.env` (`NUXT_PUBLIC_LOGO_URL`, ...). Defaults to the BeeBlocky art in `public/art`. Set the logo to an empty-looking value only if you want the text logo. |
+| Logo, name, IP, Discord | `.env` (`NUXT_PUBLIC_LOGO_URL`, ...). Defaults to the BeeBlocky art in `public/art`. Replace those files or point the variables at your own images. |
 | Brand red | `assets/styles/theme.scss` (`$primary`) and `--brand` in `assets/styles/elements/_theme-vars.scss` |
 | Category tile colours | `app.config.ts` > `categoryColors`, or pin one with `categoryColorOverrides` |
 | "New bundle" style ribbon on a tile | `app.config.ts` > `categoryRibbons` |
