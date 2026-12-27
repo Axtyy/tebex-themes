@@ -129,8 +129,8 @@ const art = computed(
         height: 86%;
 
         img {
-            max-width: 100%;
-            max-height: 100%;
+            height: 100%;
+            width: 100%;
             object-fit: contain;
             filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.3));
             transition: transform 0.25s ease;

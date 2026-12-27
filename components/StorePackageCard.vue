@@ -130,8 +130,9 @@ const value = computed(() => packageValue(props.pkg.description));
         cursor: pointer;
 
         img {
+            height: 150px;
+            width: auto;
             max-width: 82%;
-            max-height: 100%;
             object-fit: contain;
             image-rendering: pixelated;
             filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.18));

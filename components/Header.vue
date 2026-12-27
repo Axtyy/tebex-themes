@@ -51,6 +51,7 @@
                         class="pill pill--user"
                     >
                         <img
+                            @error="onHeadError"
                             :src="headUrl(authStore.user?.username)"
                             alt=""
                             width="20"
@@ -67,6 +68,7 @@
                     <template #fallback>
                         <span class="pill pill--user">
                             <img
+                                @error="onHeadError"
                                 :src="headUrl()"
                                 alt=""
                                 width="20"

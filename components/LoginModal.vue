@@ -17,6 +17,7 @@
                 <h3 class="login__title">{{ $t("login.signed_in_title") }}</h3>
                 <div class="login__user">
                     <img
+                        @error="onHeadError"
                         :src="headUrl(authStore.user.username)"
                         alt=""
                         width="32"

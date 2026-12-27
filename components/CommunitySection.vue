@@ -24,6 +24,7 @@
                     class="purchase"
                 >
                     <img
+                        @error="onHeadError"
                         :src="headUrl(purchase.username, 64)"
                         :alt="purchase.username"
                         width="32"

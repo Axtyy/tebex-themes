@@ -331,7 +331,8 @@ const submit = async () => {
         display: grid;
         place-items: center;
         height: 184px;
-        padding: 20px;
+        padding: 22px 40px;
+        overflow: hidden;
         background: radial-gradient(
                 120% 120% at 100% 100%,
                 rgba(255, 255, 255, 0.22),
@@ -340,8 +341,9 @@ const submit = async () => {
             linear-gradient(135deg, var(--tone-dark), var(--tone));
 
         img {
-            max-height: 100%;
-            max-width: 70%;
+            height: 140px;
+            width: auto;
+            max-width: 100%;
             object-fit: contain;
             image-rendering: pixelated;
             filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.3));

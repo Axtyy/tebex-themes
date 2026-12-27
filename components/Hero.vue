@@ -97,6 +97,16 @@ const format = (n?: number | null) =>
 
     @media (max-width: 759px) {
         grid-template-columns: 1fr 1fr;
+        padding: 20px 14px;
+
+        .hero__text strong {
+            font-size: 0.95rem;
+            white-space: nowrap;
+        }
+
+        .hero__side {
+            gap: 10px;
+        }
 
         .hero__logo {
             grid-column: 1 / -1;
