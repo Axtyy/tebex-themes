@@ -8,14 +8,20 @@
         tabindex="-1"
         role="dialog"
     >
-        <div class="modal" ref="modal" tabindex="0" :style="style">
-            <Button
+        <div
+            :class="['modal', { 'modal--bare': bare }]"
+            ref="modal"
+            tabindex="0"
+            :style="style"
+        >
+            <button
+                type="button"
                 class="modal__close"
-                variant="clear"
+                :aria-label="$t('buttons.close')"
                 @click="closeModal"
-                icon="close"
             >
-            </Button>
+                <Icon name="close" size="14px" />
+            </button>
 
             <div class="modal__content">
                 <slot />
@@ -29,6 +35,7 @@ import { useFocusTrap } from "@vueuse/integrations/useFocusTrap";
 
 interface ModalProps {
     width?: string;
+    bare?: boolean;
 }
 
 const props = defineProps<ModalProps>();
@@ -77,13 +84,19 @@ const closeModal = () => {
     display: flex;
     max-width: $modal-default-max-width;
     width: 100%;
-    background-color: $modal-bg;
-    border-radius: $modal-border-radius;
+    background-color: #fff;
+    border-radius: 18px;
     overflow: hidden;
     position: relative;
     margin-inline: 1rem;
-    max-height: 95dvh;
+    max-height: 92dvh;
     padding: 30px 0;
+    box-shadow: 0 30px 80px -20px rgba(20, 10, 30, 0.45);
+    outline: none;
+
+    &--bare {
+        padding: 0;
+    }
 
     &__container {
         display: flex;
@@ -95,16 +108,34 @@ const closeModal = () => {
 
     &__content {
         width: 100%;
-        padding: 0 20px;
+        padding: 0 28px;
         overflow-y: auto;
+    }
+
+    &--bare &__content {
+        padding: 0;
     }
 
     &__close {
         position: absolute;
-        top: 0px;
-        right: 0px;
-        color: $modal-close-color;
+        top: 14px;
+        right: 14px;
         z-index: map-get($z-index, "overlay") + 1;
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.85);
+        color: #1b1b21;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+        transition: background 0.15s ease;
+
+        &:hover {
+            background: #fff;
+        }
     }
 }
 </style>

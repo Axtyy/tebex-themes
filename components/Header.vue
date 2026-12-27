@@ -1,66 +1,62 @@
 <template>
-    <header :class="['site-header', { 'site-header--scrolled': scrolled }]">
-        <div class="site-header__inner container">
-            <div class="site-header__left">
-                <button
-                    class="site-header__menu d-md-none"
-                    type="button"
-                    :aria-label="$t('buttons.menu')"
-                    @click="uiStore.toggleItem('menu-sidebar')"
+    <header class="topbar">
+        <div class="topbar__inner page">
+            <nav class="topbar__nav">
+                <NuxtLink
+                    to="/"
+                    :class="['pill', { 'pill--active': route.path === '/' }]"
                 >
-                    <Icon name="menu" size="22px" />
-                </button>
-
-                <NuxtLink to="/" class="brand" @click="scrollToTop">
-                    <img
-                        v-if="site.logoUrl"
-                        :src="site.logoUrl"
-                        :alt="site.storeName"
-                        class="brand__logo"
-                    />
-                    <span v-else class="brand__mark" aria-hidden="true"></span>
-                    <span class="brand__name">{{ site.storeName }}</span>
-                    <span class="brand__tag">{{ $t("header.store") }}</span>
+                    <Icon name="home" size="13px" />
+                    <span>{{ $t("nav.home") }}</span>
                 </NuxtLink>
+                <NuxtLink
+                    :to="storeLink"
+                    :class="[
+                        'pill',
+                        { 'pill--active': route.path.startsWith('/category') },
+                    ]"
+                >
+                    <Icon name="store" size="13px" />
+                    <span>{{ $t("nav.store") }}</span>
+                </NuxtLink>
+                <a
+                    v-if="site.discordUrl"
+                    :href="site.discordUrl"
+                    target="_blank"
+                    rel="noopener"
+                    class="pill"
+                >
+                    <Icon name="discord" size="13px" />
+                    <span>{{ $t("nav.discord") }}</span>
+                </a>
+            </nav>
 
-                <nav class="site-header__nav d-none d-md-flex">
-                    <a href="#store" class="nav-link">{{
-                        $t("header.packages")
-                    }}</a>
-                    <a
-                        v-if="site.mainSiteUrl"
-                        :href="site.mainSiteUrl"
-                        class="nav-link"
+            <div class="topbar__right">
+                <label class="pill pill--select">
+                    <span class="sr-only">{{ $t("nav.currency") }}</span>
+                    <select
+                        :value="site.currency"
+                        :title="$t('nav.currency_hint')"
                     >
-                        {{ $t("buttons.home") }}
-                    </a>
-                    <a
-                        v-if="site.discordUrl"
-                        :href="site.discordUrl"
-                        target="_blank"
-                        rel="noopener"
-                        class="nav-link"
-                    >
-                        Discord
-                    </a>
-                </nav>
-            </div>
+                        <option :value="site.currency">
+                            {{ site.currency }}
+                        </option>
+                    </select>
+                    <Icon name="chevron-down" size="16px" />
+                </label>
 
-            <div class="site-header__right">
                 <ClientOnly>
                     <NuxtLink
                         :to="authStore.loginRoute"
-                        class="account-btn"
-                        :title="
-                            authStore.isAuthenticated
-                                ? $t('buttons.logout')
-                                : $t('buttons.login')
-                        "
+                        class="pill pill--user"
                     >
-                        <span class="account-btn__avatar">
-                            <Avatar :user="authStore.user" />
-                        </span>
-                        <span class="account-btn__label d-none d-sm-inline">
+                        <img
+                            :src="headUrl(authStore.user?.username)"
+                            alt=""
+                            width="20"
+                            height="20"
+                        />
+                        <span class="topbar__username">
                             {{
                                 authStore.isAuthenticated
                                     ? authStore.user.username
@@ -68,23 +64,30 @@
                             }}
                         </span>
                     </NuxtLink>
+                    <template #fallback>
+                        <span class="pill pill--user">
+                            <img
+                                :src="headUrl()"
+                                alt=""
+                                width="20"
+                                height="20"
+                            />
+                            <span class="topbar__username">{{
+                                $t("buttons.login")
+                            }}</span>
+                        </span>
+                    </template>
                 </ClientOnly>
 
                 <button
                     type="button"
-                    class="basket-btn"
+                    class="pill pill--cart"
                     @click="uiStore.toggleItem('cart-sidebar')"
-                    :aria-label="$t('cart.title')"
                 >
-                    <Icon name="cart" size="20px" />
-                    <span class="d-none d-sm-inline">{{
-                        $t("cart.title")
-                    }}</span>
-                    <ClientOnly>
-                        <span v-if="count > 0" class="basket-btn__count">
-                            {{ count }}
-                        </span>
-                    </ClientOnly>
+                    <span>{{ $t("cart.title") }}</span>
+                    <span class="pill__count">
+                        <ClientOnly fallback="0">{{ count }}</ClientOnly>
+                    </span>
                 </button>
             </div>
         </div>
@@ -95,7 +98,14 @@
 const uiStore = useUIStore();
 const authStore = useAuthStore();
 const basketStore = useBasketStore();
+const categoryStore = useCategoryStore();
 const site = useSiteConfig();
+const route = useRoute();
+
+const storeLink = computed(() => {
+    const first = categoryStore.categories[0];
+    return first ? `/category/${categorySlug(first)}` : "/";
+});
 
 const count = computed(() =>
     (basketStore.basket?.packages ?? []).reduce(
@@ -103,215 +113,160 @@ const count = computed(() =>
         0,
     ),
 );
-
-const { y } = useWindowScroll();
-const scrolled = computed(() => y.value > 12);
-
-const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 </script>
 
 <style lang="scss" scoped>
 @use "sass:map";
 @use "~/assets/styles/settings" as *;
+@use "~/assets/styles/tools";
 
-.site-header {
-    position: sticky;
-    top: 0;
-    width: 100%;
+.topbar {
+    position: relative;
     z-index: map.get($z-index, "header");
-    height: var(--header-h);
-    transition:
-        background-color 0.25s ease,
-        border-color 0.25s ease,
-        backdrop-filter 0.25s ease;
-    border-bottom: 1px solid transparent;
-
-    &--scrolled {
-        background: rgba(9, 11, 16, 0.82);
-        backdrop-filter: blur(14px);
-        border-bottom-color: var(--line);
-    }
+    width: 100%;
+    background: #e2e2e8;
+    border-top: 12px solid #2e2e35;
+    border-bottom: 1px solid #d5d5dd;
 
     &__inner {
-        height: 100%;
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 16px;
-        padding-inline: 20px;
+        gap: 10px;
+        min-height: 88px;
+        padding-top: 12px;
+        padding-bottom: 12px;
     }
 
-    &__left,
+    &__nav,
     &__right {
         display: flex;
         align-items: center;
-        gap: 14px;
+        gap: 8px;
     }
 
-    &__menu {
-        display: grid;
-        place-items: center;
-        width: 40px;
-        height: 40px;
-        border-radius: 10px;
-        border: 1px solid var(--line);
-        background: var(--panel);
-        color: var(--white);
-        cursor: pointer;
-    }
-
-    &__nav {
-        gap: 4px;
-        margin-left: 18px;
-    }
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    text-decoration: none;
-    color: var(--white);
-
-    &__logo {
-        height: 36px;
-        width: auto;
-    }
-
-    &__mark {
-        width: 30px;
-        height: 30px;
-        border-radius: 7px;
-        background: linear-gradient(
-                135deg,
-                rgba(255, 255, 255, 0.35),
-                transparent 50%
-            ),
-            var(--accent);
-        box-shadow:
-            inset 0 -4px 0 rgba(0, 0, 0, 0.25),
-            0 6px 18px -4px rgba(255, 178, 30, 0.6);
-        transform: rotate(-6deg);
-    }
-
-    &__name {
-        font-family: var(--font-display);
-        font-weight: 800;
-        font-size: 1.2rem;
-        letter-spacing: 0.01em;
-        text-transform: uppercase;
-    }
-
-    &__tag {
-        font-size: 0.7rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
-        color: var(--accent);
-        border: 1px solid rgba(255, 178, 30, 0.35);
-        padding: 3px 7px;
-        border-radius: 6px;
-    }
-}
-
-.nav-link {
-    color: var(--text-soft);
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 0.92rem;
-    padding: 8px 12px;
-    border-radius: 8px;
-    transition:
-        color 0.15s ease,
-        background 0.15s ease;
-
-    &:hover {
-        color: var(--white);
-        background: var(--panel);
-    }
-}
-
-.account-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    height: 42px;
-    padding: 0 14px 0 5px;
-    border-radius: 10px;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    color: var(--white);
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 0.9rem;
-    transition: border-color 0.15s ease;
-
-    &:hover {
-        border-color: var(--line-strong);
-    }
-
-    &__avatar {
-        display: grid;
-        place-items: center;
-        width: 32px;
-        height: 32px;
-        border-radius: 7px;
-        overflow: hidden;
-        background: var(--panel-2);
-
-        :deep(img) {
-            width: 100%;
-            height: 100%;
-            image-rendering: pixelated;
-        }
-    }
-
-    &__label {
-        max-width: 140px;
+    &__username {
+        max-width: 110px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 }
 
-.basket-btn {
+.pill {
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    height: 42px;
-    padding: 0 16px;
+    gap: 7px;
+    height: 36px;
+    padding: 0 13px;
     border: 0;
-    border-radius: 10px;
-    background: var(--accent);
-    color: var(--accent-ink);
+    border-radius: 5px;
+    background: #f7f7fa;
+    color: #4a4a55;
+    font-family: var(--font-display);
     font-weight: 800;
-    font-size: 0.9rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
     cursor: pointer;
-    box-shadow:
-        inset 0 -3px 0 rgba(0, 0, 0, 0.18),
-        0 10px 24px -10px rgba(255, 178, 30, 0.7);
-    transition: transform 0.15s ease;
+    box-shadow: 0 3px 0 #cfcfd8;
+    transition:
+        transform 0.12s ease,
+        box-shadow 0.12s ease,
+        background 0.12s ease;
 
     &:hover {
-        transform: translateY(-1px);
+        background: #fff;
+    }
+
+    &:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #cfcfd8;
+    }
+
+    &--active {
+        background: var(--brand);
+        color: #fff;
+        box-shadow: 0 3px 0 var(--brand-dark);
+
+        &:hover {
+            background: var(--brand);
+        }
+    }
+
+    &--select {
+        padding: 0 8px 0 12px;
+        gap: 2px;
+        cursor: default;
+
+        select {
+            appearance: none;
+            border: 0;
+            background: transparent;
+            font: inherit;
+            color: inherit;
+            cursor: pointer;
+            outline: none;
+        }
+    }
+
+    &--user {
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: 0.72rem;
+        padding-left: 7px;
+
+        img {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            image-rendering: pixelated;
+        }
+    }
+
+    &--cart {
+        background: var(--brand-soft);
+        color: var(--brand);
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: 0.72rem;
+        box-shadow: 0 3px 0 #f2c3cf;
+        border: 1px solid #f6cdd7;
     }
 
     &__count {
-        position: absolute;
-        top: -7px;
-        right: -7px;
-        min-width: 22px;
-        height: 22px;
-        padding: 0 6px;
         display: grid;
         place-items: center;
-        border-radius: 999px;
-        background: var(--white);
-        color: #111;
-        font-size: 0.75rem;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 4px;
+        background: var(--brand);
+        color: #fff;
+        font-size: 0.62rem;
         font-weight: 800;
-        border: 2px solid var(--bg);
     }
+
+    @media (max-width: 599px) {
+        span:not(.pill__count):not(.topbar__username) {
+            display: none;
+        }
+
+        &--cart span:first-child {
+            display: none;
+        }
+    }
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
 }
 </style>

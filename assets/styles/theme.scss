@@ -1,64 +1,55 @@
-// Dark "network store" theme.
-// Change the accent by editing $primary below, or tweak any value from
-// ./settings/_variables.scss. The CSS custom properties in
-// ./elements/_theme-vars.scss are generated from these values.
-// More info: https://sass-lang.com/documentation/at-rules/use/#configuration
+// Light "network store" theme.
+// Change the brand colour with $primary below. Category tile colours live in
+// app.config.ts. The CSS custom properties in ./elements/_theme-vars.scss are
+// generated from these values.
 
 @forward "./settings" with (
-  // Base
   $pure-black: #000000,
   $pure-white: #ffffff,
 
-  // Backgrounds
-  $background-100: #090b10,
-  $background-200: #0f1219,
+  $background-100: #e9e9ee,
+  $background-200: #f1f1f5,
 
-  // Neutral scale (dark to light)
-  $c-100: #141822,
-  $c-200: #1c2130,
-  $c-300: #262d3f,
-  $c-400: #374055,
-  $c-500: #636c82,
-  $c-600: #8a92a6,
-  $c-700: #aab1c2,
-  $c-800: #cfd4df,
-  $c-900: #eceef4,
+  $c-100: #f6f6f9,
+  $c-200: #ececf1,
+  $c-300: #dcdce4,
+  $c-400: #c4c4cf,
+  $c-500: #8d8d9b,
+  $c-600: #6b6b78,
+  $c-700: #4a4a55,
+  $c-800: #2c2c34,
+  $c-900: #1b1b21,
 
-  // Accent colours
-  $primary: #ffb21e,
-  $secondary: #1c2130,
-  $success: #22c55e,
-  $danger: #ef4444,
+  $primary: #d6264d,
+  $secondary: #ffffff,
+  $success: #1f8a5b,
+  $danger: #d6264d,
 
-  $text-base-color: #e6e9f0,
-  $text-high-emphasis-color: #ffffff,
-  $text-medium-emphasis-color: #aab1c2,
+  $text-base-color: #1b1b21,
+  $text-high-emphasis-color: #1b1b21,
+  $text-medium-emphasis-color: #6b6b78,
 
-  // Shape
-  $border-radius-base: 12px,
-  $btn-border-radius: 10px,
-  $btn-height-base: 44px,
+  $border-radius-base: 8px,
+  $btn-border-radius: 8px,
   $btn-box-shadow-enabled: false,
 
-  // Fonts
-  $font-family: "Inter",
-  $heading-font-family: "Rubik",
+  $font-family: "Montserrat",
+  $heading-font-family: "Montserrat",
 
-  // Components
-  $input-bg: #0f1219,
-  $input-border-color: #262d3f,
-  $input-border-color-hover: #ffb21e,
-  $input-placeholder-color: #636c82,
+  $input-bg: #f6f6f9,
+  $input-border-color: #dcdce4,
+  $input-border-color-hover: #d6264d,
+  $input-placeholder-color: #8d8d9b,
   $input-padding: 12px 14px,
-  $modal-bg: #141822,
-  $modal-close-color: #ffffff,
-  $sidebar-bg: #0f1219,
+  $modal-bg: #ffffff,
+  $modal-close-color: #1b1b21,
+  $sidebar-bg: #f1f1f5,
   $cart-padding: 0 24px,
-  $cart-item-bg: #141822,
-  $cart-item-image-bg: #1c2130,
+  $cart-item-bg: #ffffff,
+  $cart-item-image-bg: #ececf1,
   $cart-item-image-border-radius: 8px,
-  $cart-item-border-radius: 12px,
-  $cart-item-gift-user-color: #ffb21e,
-  $border-bottom-color: rgba(255, 255, 255, 0.04),
-  $loader-color: #ffffff,
+  $cart-item-border-radius: 10px,
+  $cart-item-gift-user-color: #d6264d,
+  $border-bottom-color: rgba(0, 0, 0, 0.06),
+  $loader-color: currentColor,
 );

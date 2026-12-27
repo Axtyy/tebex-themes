@@ -86,7 +86,8 @@ if (IN_BROWSER) {
         position: fixed;
         right: 0;
         top: 0;
-        background-color: rgba(0, 0, 0, 0.7);
+        background-color: rgba(64, 56, 84, 0.45);
+        backdrop-filter: blur(6px);
     }
 }
 </style>

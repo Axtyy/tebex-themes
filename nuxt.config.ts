@@ -1,3 +1,5 @@
+const env = process.env;
+
 export default defineNuxtConfig({
     experimental: {
         configSchema: true,
@@ -13,40 +15,54 @@ export default defineNuxtConfig({
     ],
     googleFonts: {
         families: {
-            Inter: [400, 500, 600, 700],
-            Rubik: [600, 700, 800, 900],
+            Montserrat: [500, 600, 700, 800, 900],
+            "Lilita One": true,
         },
         display: "swap",
     },
-    // Every value here can be set with an env variable at build or run time.
-    // runtimeConfig.public.foo <-> NUXT_PUBLIC_FOO. See .env.example.
+    // Values are read from env at build time (so Cloudflare Pages / Vercel
+    // build vars work), and can still be overridden at runtime where the host
+    // supports it. runtimeConfig.public.fooBar <-> NUXT_PUBLIC_FOO_BAR.
     runtimeConfig: {
+        // Server only. Tebex "Checkout API key" (Creator panel > Integrations >
+        // API keys). Optional: unlocks recent purchases + community goals even
+        // when they are not set up as sidebar modules. Never sent to browsers.
+        tebexPrivateKey: env.NUXT_TEBEX_PRIVATE_KEY || "",
+
         public: {
-            // Tebex public token (Creator panel > Integrations > API keys).
-            // Public by design, safe to ship to the browser.
-            apiPublicKey: "",
-            apiBaseUrl: "https://headless.tebex.io",
+            // Tebex public token. Public by design.
+            apiPublicKey: env.NUXT_PUBLIC_API_PUBLIC_KEY || "",
+            apiBaseUrl:
+                env.NUXT_PUBLIC_API_BASE_URL || "https://headless.tebex.io",
 
             // Branding. Empty values fall back to your Tebex webstore name/logo.
-            storeName: "",
-            logoUrl: "",
-            tagline: "Ranks, keys and perks for the whole network",
-            serverIp: "play.yourserver.net",
-            discordUrl: "",
-            mainSiteUrl: "",
-            heroImage: "",
+            storeName: env.NUXT_PUBLIC_STORE_NAME || "",
+            logoUrl: env.NUXT_PUBLIC_LOGO_URL || "",
+            serverIp: env.NUXT_PUBLIC_SERVER_IP || "play.yourserver.net",
+            discordUrl: env.NUXT_PUBLIC_DISCORD_URL || "",
+            communityTagline:
+                env.NUXT_PUBLIC_COMMUNITY_TAGLINE ||
+                "Thanks for supporting the adventure.",
 
-            // Comma separated category ids shown as rank cards with a perks
-            // comparison. If empty, any category with "rank" in its name is used.
-            rankCategoryIds: "",
-            // Package id that gets the "Most popular" badge (optional).
-            featuredPackageId: "",
+            // Package id shown in the "Featured package" card. Empty = use the
+            // Featured Package sidebar module from Tebex, if you set one up.
+            featuredPackageId: env.NUXT_PUBLIC_FEATURED_PACKAGE_ID || "",
+
+            // Bedrock players: the prefix your Geyser/Floodgate setup adds to
+            // Bedrock names (Tebex needs it to match the in-game name).
+            bedrockPrefix: env.NUXT_PUBLIC_BEDROCK_PREFIX ?? ".",
+
+            // Quantity buttons shown in the package popup
+            quantityTiers: env.NUXT_PUBLIC_QUANTITY_TIERS || "1,3,10,25",
         },
     },
     imports: {
         dirs: ["services"],
     },
     nitro: {
+        // Cloudflare Pages sets CF_PAGES=1 during builds. NITRO_PRESET still wins.
+        preset:
+            env.NITRO_PRESET || (env.CF_PAGES ? "cloudflare-pages" : undefined),
         esbuild: {
             options: {
                 target: "esnext",
@@ -56,7 +72,7 @@ export default defineNuxtConfig({
     app: {
         head: {
             htmlAttrs: { lang: "en" },
-            meta: [{ name: "theme-color", content: "#090b10" }],
+            meta: [{ name: "theme-color", content: "#d6264d" }],
             script: [{ src: "https://js.tebex.io/v/1.0.0.js", async: true }],
         },
     },

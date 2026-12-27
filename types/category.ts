@@ -7,6 +7,8 @@ export interface Category {
     parent: number;
     order: number;
     display_type: "list" | "grid";
+    slug?: string | null;
+    image_url?: string | null;
 }
 
 export interface CategoryWithPackages extends Category {

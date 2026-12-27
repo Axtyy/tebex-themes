@@ -10,7 +10,7 @@
                 </div>
                 <button
                     type="button"
-                    class="btn-icon"
+                    class="basket__close"
                     :aria-label="$t('buttons.close')"
                     @click="uiStore.toggleItem('cart-sidebar')"
                 >
@@ -51,7 +51,7 @@
 
             <button
                 type="button"
-                class="btn-store btn-store--lg basket__checkout"
+                class="btn-block btn-block--wide basket__checkout"
                 :disabled="
                     !basketStore.basket?.ident ||
                     basketStore.basket.packages.length === 0
@@ -203,7 +203,7 @@ if (appConfig.showCartOnAdd) {
     &__title {
         font-family: var(--font-display);
         font-weight: 900;
-        font-size: 1.5rem;
+        font-size: 1.4rem;
         text-transform: uppercase;
         margin: 0;
         line-height: 1.2;
@@ -232,7 +232,7 @@ if (appConfig.showCartOnAdd) {
 
         &--total {
             margin-top: 4px;
-            color: var(--white);
+            color: var(--text);
             font-family: var(--font-display);
             font-weight: 800;
             font-size: 1.3rem;
@@ -241,6 +241,21 @@ if (appConfig.showCartOnAdd) {
 
     &__checkout {
         width: 100%;
+        height: 48px;
+        font-size: 0.78rem;
+    }
+
+    &__close {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        border: 0;
+        background: #fff;
+        color: var(--text);
+        cursor: pointer;
+        box-shadow: 0 3px 0 #d7d7df;
     }
 
     &__secure {

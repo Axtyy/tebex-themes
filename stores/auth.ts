@@ -77,20 +77,22 @@ export const useAuthStore = defineStore("auth", () => {
         basketStore.destroyBasket();
     }
 
-    const webstoreStore = useWebstoreStore();
+    const router = useRouter();
 
-    const loginRoute = computed(() => {
-        return webstoreStore.webstore?.platform_type.includes("Minecraft")
-            ? "/login"
-            : "/login-redirect";
-    });
-
+    // The login modal opens on top of the current page via ?login=1
     function getLoginRoute(redirectAfter?: string) {
-        return (
-            loginRoute.value +
-            (redirectAfter ? `?redirect=${redirectAfter}` : "")
-        );
+        const current = router.currentRoute.value;
+        return {
+            path: current.path,
+            query: {
+                ...current.query,
+                login: "1",
+                ...(redirectAfter ? { redirect: redirectAfter } : {}),
+            },
+        };
     }
+
+    const loginRoute = computed(() => getLoginRoute());
 
     return {
         user: skipHydrate(auth),

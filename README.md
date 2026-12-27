@@ -1,6 +1,6 @@
 # Tebex Headless Store
 
-A dark, network-style web store for Minecraft servers, running on the
+A bright, blocky web store for Minecraft servers, running on the
 [Tebex Headless API](https://docs.tebex.io/developers/headless-api/overview).
 Your domain and your design, with Tebex handling checkout and payments.
 
@@ -9,16 +9,15 @@ Built with Nuxt 3, Vue 3 and TypeScript. Based on Tebex's official
 
 ## What's in it
 
-- Hero banner with your store name, tagline, one-click "copy server IP" and Discord button
-- Sticky category bar that follows you down the page
-- Rank cards (cheapest to most expensive, each with its own colour) and an
-  expandable perks comparison table
-- Package cards with sale badges, add to basket and gift buttons
-- Package detail modal with quantity picker
-- Basket drawer with coupon and creator code fields, subtotal, tax and total
-- Username login for Minecraft stores, redirect login for other platforms
-- Tebex.js checkout popup, so buyers never leave your site
-- Fully responsive, with a mobile category menu
+- **Top bar:** Home / Store / Discord pills, currency, sign in with your player head, cart counter
+- **Hero banner:** "Play now" copy-IP button with live player count, your logo, Discord button with online count
+- **Featured package** card with a value badge
+- **Category tiles** with a colour per category, wave shape and the category (or package) art
+- **Recent purchases** with player heads, and a **community goal** progress bar
+- **Category pages** with a coloured header, back button, category tabs and package cards
+- **Package popup** with quantity buttons (1x / 3x / 10x / 25x) that show savings
+- **Sign-in popup** with Java / Bedrock edition switch
+- **Cart drawer** with coupon and creator codes, tax and total, then the Tebex.js checkout popup
 
 ## Setup
 
@@ -28,66 +27,72 @@ cp .env.example .env
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. Every setting is explained in `.env.example`.
+The only required one is `NUXT_PUBLIC_API_PUBLIC_KEY`, your Tebex **public token**
+(Creator panel > Integrations > API keys).
 
-### Environment variables
+## Making it look like your store
 
-| Variable | Required | What it does |
-| --- | --- | --- |
-| `NUXT_PUBLIC_API_PUBLIC_KEY` | yes | Your Tebex **public token**. Creator panel > Integrations > API keys. |
-| `NUXT_PUBLIC_STORE_NAME` | no | Store name. Empty = name from your Tebex webstore. |
-| `NUXT_PUBLIC_LOGO_URL` | no | Logo in the header. Empty = Tebex webstore logo, or a simple mark. |
-| `NUXT_PUBLIC_TAGLINE` | no | Line under the hero title. |
-| `NUXT_PUBLIC_SERVER_IP` | no | IP shown on the copy buttons. |
-| `NUXT_PUBLIC_DISCORD_URL` | no | Discord invite. Buttons hide when empty. |
-| `NUXT_PUBLIC_MAIN_SITE_URL` | no | Link back to your main site. |
-| `NUXT_PUBLIC_HERO_IMAGE` | no | Background image for the hero. |
-| `NUXT_PUBLIC_RANK_CATEGORY_IDS` | no | Comma separated category ids to show as rank cards. Empty = any category with "rank" in its name. |
-| `NUXT_PUBLIC_FEATURED_PACKAGE_ID` | no | Package id that gets the "Most popular" badge. |
+| What | Where |
+| --- | --- |
+| Logo, name, IP, Discord | `.env` (`NUXT_PUBLIC_LOGO_URL`, ...). Without a logo the store name is drawn as a chunky text logo. |
+| Brand red | `assets/styles/theme.scss` (`$primary`) and `--brand` in `assets/styles/elements/_theme-vars.scss` |
+| Category tile colours | `app.config.ts` > `categoryColors`, or pin one with `categoryColorOverrides` |
+| "New bundle" style ribbon on a tile | `app.config.ts` > `categoryRibbons` |
+| Category art | Set a category image in Tebex. Otherwise the first package image is used. |
+| Text | `i18n.config.ts` |
 
-Only the public token is needed. Never put your Tebex **private** key in this
-project: anything in a storefront can end up in the browser.
+### Value badges
 
-### Rank perks
+Put the value in the package description in Tebex, e.g. `$69.89 value` or
+`Value: $15+`. It shows as a green badge on the package card.
 
-Rank cards and the comparison table read perks from each package's
-description in Tebex. Write the description as a bullet list:
+### Quantity savings
 
-- Green chat prefix
-- /hat command
-- 5 homes
+If you sell bundles as their own packages named like `3x Relic Key`,
+`Relic Key x10` or `Relic Key (25x)`, they fold into the `Relic Key` card
+and the popup shows how much each one saves. Otherwise the buttons simply
+add that quantity at the normal price (set the list with
+`NUXT_PUBLIC_QUANTITY_TIERS`).
 
-Perks with the same text on several ranks line up in one row of the table,
-so keep shared perks worded the same way on every rank.
+### Recent purchases and community goal
 
-### Look and feel
+These show when Tebex has data for them, and hide when it doesn't:
 
-- Colours: `assets/styles/theme.scss` (`$primary` is the gold accent)
-- Rank colours, checkout popup colours, confetti: `app.config.ts`
-- Text: `i18n.config.ts`
-- Favicon: `public/favicon.svg`
+1. Easiest: in Tebex, enable the **Recent Payments**, **Community Goal**
+   and (optional) **Featured Package** sidebar modules. The store reads
+   them from the public API.
+2. Or set `NUXT_TEBEX_PRIVATE_KEY` (your checkout API key). The server then
+   reads recent payments and active goals directly. The key stays on the
+   server and is never sent to visitors.
+
+Player and Discord counts in the banner come from api.mcsrvstat.us and the
+Discord invite in `NUXT_PUBLIC_DISCORD_URL`.
 
 ## Deploy
 
+### Cloudflare Pages
+
+1. Create a Pages project from this repo.
+2. Framework preset: **Nuxt.js**. Build command `npm run build`, output directory `dist`.
+   (Cloudflare sets `CF_PAGES`, which switches the build to the `cloudflare-pages`
+   preset. `npm run build:cf` does the same anywhere.)
+3. Add the variables from `.env.example` under Settings > Environment variables.
+4. Settings > Functions > Compatibility flags: add `nodejs_compat` (also in `wrangler.toml`).
+5. Deploy. Redeploy after changing a variable, they are read at build time.
+
 ### Vercel
 
-1. Import the repo in Vercel. It detects Nuxt on its own.
-2. Add the environment variables above under Project > Settings > Environment Variables.
-3. Deploy.
-
-### Cloudflare Pages / Netlify
-
-Works the same way. Build command `npm run build`. Set the same
-environment variables in the dashboard. The `.env` file is only read
-locally, see the [Nuxt docs](https://nuxt.com/docs/guide/directory-structure/env#production).
+Import the repo, add the same environment variables, deploy. Vercel is detected automatically.
 
 ## Scripts
 
 ```bash
-npm run dev       # dev server
-npm run build     # production build
-npm run preview   # preview the production build
-npm run lint      # eslint
+npm run dev        # dev server
+npm run build      # production build (Node, or auto-detected host)
+npm run build:cf   # Cloudflare Pages build into dist/
+npm run preview:cf # run the Cloudflare build locally with wrangler
+npm run lint       # eslint
 ```
 
 ## Credits

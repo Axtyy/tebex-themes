@@ -1,256 +1,245 @@
 <template>
     <section class="hero">
-        <div class="hero__bg" aria-hidden="true">
-            <img v-if="site.heroImage" :src="site.heroImage" alt="" />
-            <div class="hero__grid"></div>
-            <div class="hero__glow"></div>
-        </div>
-
-        <div class="hero__inner container">
-            <div class="hero__copy">
-                <span class="hero__eyebrow">
-                    <span class="hero__dot"></span>
-                    {{ $t("index.hero.eyebrow") }}
+        <button
+            v-if="site.serverIp"
+            type="button"
+            class="hero__side hero__side--left"
+            @click="copy(site.serverIp)"
+            :aria-label="$t('buttons.copy_ip')"
+        >
+            <span class="hero__text hero__text--right">
+                <strong>{{
+                    copied ? $t("buttons.copied") : $t("hero.play_now")
+                }}</strong>
+                <small>{{ $t("hero.copy_ip") }}</small>
+            </span>
+            <span class="hero__icon hero__icon--play">
+                <Icon :name="copied ? 'check' : 'copy'" size="20px" />
+                <span class="hero__badge">
+                    <ClientOnly fallback="—">{{
+                        format(status?.players)
+                    }}</ClientOnly>
                 </span>
-                <h1 class="hero__title">
-                    {{ site.storeName }}
-                    <span>{{ $t("index.hero.title_suffix") }}</span>
-                </h1>
-                <p class="hero__subtitle">{{ site.tagline }}</p>
+            </span>
+        </button>
+        <span v-else class="hero__side"></span>
 
-                <div class="hero__actions">
-                    <ServerIp v-if="site.serverIp" :ip="site.serverIp" />
-                    <a
-                        v-if="site.discordUrl"
-                        :href="site.discordUrl"
-                        target="_blank"
-                        rel="noopener"
-                        class="hero__discord"
-                    >
-                        <Icon name="discord" size="20px" />
-                        {{ $t("footer.join_our_discord") }}
-                    </a>
-                </div>
-            </div>
+        <NuxtLink to="/" class="hero__logo">
+            <img
+                v-if="site.logoUrl"
+                :src="site.logoUrl"
+                :alt="site.storeName"
+            />
+            <span v-else class="wordmark" :data-text="site.storeName">
+                {{ site.storeName }}
+            </span>
+        </NuxtLink>
 
-            <div class="hero__perks d-none d-md-flex">
-                <div class="perk-chip">
-                    <Icon name="check" size="18px" />
-                    {{ $t("index.hero.instant") }}
-                </div>
-                <div class="perk-chip">
-                    <Icon name="gift" size="18px" />
-                    {{ $t("index.hero.gift") }}
-                </div>
-                <div class="perk-chip">
-                    <Icon name="crown" size="18px" />
-                    {{ $t("index.hero.support") }}
-                </div>
-            </div>
-        </div>
+        <a
+            v-if="site.discordUrl"
+            :href="site.discordUrl"
+            target="_blank"
+            rel="noopener"
+            class="hero__side hero__side--right"
+        >
+            <span class="hero__icon hero__icon--discord">
+                <Icon name="discord" size="20px" />
+                <span class="hero__badge">
+                    <ClientOnly fallback="—">{{
+                        format(status?.discord)
+                    }}</ClientOnly>
+                </span>
+            </span>
+            <span class="hero__text">
+                <strong>{{ $t("hero.discord") }}</strong>
+                <small>{{ $t("hero.join_now") }}</small>
+            </span>
+        </a>
+        <span v-else class="hero__side"></span>
     </section>
 </template>
 
 <script setup lang="ts">
 const site = useSiteConfig();
+
+const { copy, copied } = useClipboard({ legacy: true, copiedDuring: 1800 });
+
+const { data: status } = useLazyFetch<{
+    players: number | null;
+    discord: number | null;
+}>("/api/store/status", { server: false });
+
+const format = (n?: number | null) =>
+    n == null
+        ? "—"
+        : new Intl.NumberFormat("en", { notation: "compact" }).format(n);
 </script>
 
 <style lang="scss" scoped>
 @use "~/assets/styles/tools";
 
 .hero {
-    position: relative;
-    width: 100%;
-    margin-top: calc(var(--header-h) * -1);
-    padding: calc(var(--header-h) + 72px) 0 72px;
-    overflow: hidden;
-    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    min-height: 150px;
+    padding: 20px 28px;
+    border-radius: var(--radius);
+    background: radial-gradient(
+            120% 140% at 100% 0%,
+            rgba(255, 255, 255, 0.14),
+            transparent 55%
+        ),
+        linear-gradient(90deg, #b51e43 0%, #d82c54 50%, #ec5873 100%);
+    box-shadow: 0 5px 0 #8e1533;
+    color: #fff;
 
-    @include tools.media-breakpoint-up("md") {
-        padding: calc(var(--header-h) + 110px) 0 100px;
-    }
+    @media (max-width: 759px) {
+        grid-template-columns: 1fr 1fr;
 
-    &__bg {
-        position: absolute;
-        inset: 0;
-        z-index: 0;
-
-        img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            opacity: 0.35;
-        }
-
-        &::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(
-                    90deg,
-                    var(--bg) 0%,
-                    rgba(9, 11, 16, 0.7) 45%,
-                    rgba(9, 11, 16, 0.2) 100%
-                ),
-                linear-gradient(0deg, var(--bg) 0%, transparent 40%);
+        .hero__logo {
+            grid-column: 1 / -1;
+            grid-row: 1;
         }
     }
 
-    &__grid {
-        position: absolute;
-        inset: 0;
-        background-image: linear-gradient(
-                rgba(255, 255, 255, 0.035) 1px,
-                transparent 1px
-            ),
-            linear-gradient(
-                90deg,
-                rgba(255, 255, 255, 0.035) 1px,
-                transparent 1px
-            );
-        background-size: 48px 48px;
-        mask-image: radial-gradient(
-            ellipse 70% 80% at 70% 40%,
-            #000 30%,
-            transparent 75%
-        );
-    }
-
-    &__glow {
-        position: absolute;
-        width: 720px;
-        height: 720px;
-        right: -160px;
-        top: -260px;
-        background: radial-gradient(
-            circle,
-            rgba(255, 178, 30, 0.22),
-            transparent 62%
-        );
-        filter: blur(10px);
-    }
-
-    &__inner {
-        position: relative;
-        z-index: 1;
+    &__side {
         display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 40px;
-        padding-inline: 20px;
-    }
-
-    &__copy {
-        max-width: 640px;
-        animation: rise 0.6s ease both;
-    }
-
-    &__eyebrow {
-        display: inline-flex;
         align-items: center;
-        gap: 8px;
-        font-size: 0.75rem;
-        font-weight: 700;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: var(--text-soft);
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid var(--line);
-        padding: 7px 12px;
-        border-radius: 999px;
-        margin-bottom: 22px;
-    }
-
-    &__dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: var(--success);
-        box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
-    }
-
-    &__title {
-        font-family: var(--font-display);
-        font-weight: 900;
-        text-transform: uppercase;
-        font-size: clamp(2.6rem, 7vw, 5rem);
-        line-height: 0.95;
-        letter-spacing: -0.01em;
-        margin: 0 0 18px;
-
-        span {
-            display: block;
-            color: var(--accent);
-            text-shadow: 0 10px 40px rgba(255, 178, 30, 0.35);
-        }
-    }
-
-    &__subtitle {
-        font-size: 1.1rem;
-        color: var(--text-soft);
-        margin: 0 0 32px;
-        max-width: 480px;
-        line-height: 1.55;
-    }
-
-    &__actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-    }
-
-    &__discord {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        height: 56px;
-        padding: 0 22px;
-        border-radius: 12px;
-        background: #5865f2;
-        color: #fff;
-        font-weight: 700;
+        gap: 14px;
+        border: 0;
+        background: none;
+        color: inherit;
         text-decoration: none;
-        box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+        cursor: pointer;
+        font: inherit;
+
+        &--left {
+            justify-content: flex-end;
+            justify-self: center;
+        }
+
+        &--right {
+            justify-self: center;
+        }
+
+        &:hover .hero__icon {
+            transform: translateY(-2px) rotate(-4deg);
+        }
+    }
+
+    &__text {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.1;
+
+        &--right {
+            align-items: flex-end;
+            text-align: right;
+        }
+
+        strong {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: 1.25rem;
+            text-transform: uppercase;
+            letter-spacing: -0.01em;
+            text-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+        }
+
+        small {
+            font-size: 0.68rem;
+            font-weight: 700;
+            opacity: 0.9;
+        }
+    }
+
+    &__icon {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 50px;
+        height: 50px;
+        border-radius: 10px;
         transition: transform 0.15s ease;
 
-        &:hover {
-            transform: translateY(-1px);
+        &--play {
+            background: #f0607a;
+            box-shadow:
+                inset 0 0 0 2px rgba(255, 255, 255, 0.25),
+                0 4px 0 #a51a3c;
+        }
+
+        &--discord {
+            background: var(--discord);
+            box-shadow:
+                inset 0 0 0 2px rgba(255, 255, 255, 0.25),
+                0 4px 0 #1b6fae;
         }
     }
 
-    &__perks {
-        flex-direction: column;
-        gap: 10px;
-        animation: rise 0.6s 0.1s ease both;
+    &__badge {
+        position: absolute;
+        top: -9px;
+        right: -12px;
+        min-width: 26px;
+        height: 18px;
+        padding: 0 6px;
+        display: grid;
+        place-items: center;
+        border-radius: 999px;
+        background: #fff;
+        color: #2c2c34;
+        font-size: 0.58rem;
+        font-weight: 800;
+        box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+    }
+
+    &__logo {
+        display: flex;
+        justify-content: center;
+        text-decoration: none;
+        padding: 0 12px;
+
+        img {
+            max-height: 96px;
+            max-width: 340px;
+            object-fit: contain;
+            filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.18));
+        }
     }
 }
 
-.perk-chip {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 16px;
-    border-radius: 12px;
-    background: rgba(20, 24, 34, 0.75);
-    border: 1px solid var(--line);
-    backdrop-filter: blur(8px);
-    font-weight: 600;
-    font-size: 0.9rem;
-    color: var(--text);
+// Text logo used when no logo image is configured
+.wordmark {
+    position: relative;
+    font-family: var(--font-logo);
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    line-height: 1;
+    text-transform: uppercase;
+    color: #ff5f78;
+    -webkit-text-stroke: 2px #7d0f2b;
+    paint-order: stroke fill;
+    text-shadow:
+        0 2px 0 #c41d45,
+        0 4px 0 #9e1636,
+        0 6px 0 #7d0f2b,
+        0 10px 14px rgba(0, 0, 0, 0.25);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
 
-    svg {
-        color: var(--accent);
-    }
-}
-
-@keyframes rise {
-    from {
-        opacity: 0;
-        transform: translateY(14px);
-    }
-    to {
-        opacity: 1;
-        transform: none;
+    &::after {
+        // light top half for a chunky, lit look
+        content: attr(data-text);
+        position: absolute;
+        inset: 0;
+        color: #ffd3da;
+        -webkit-text-stroke: 0;
+        text-shadow: none;
+        clip-path: inset(0 0 55% 0);
+        opacity: 0.55;
+        pointer-events: none;
     }
 }
 </style>

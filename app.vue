@@ -30,10 +30,19 @@ useHead({
 
 const webstoreStore = useWebstoreStore();
 
+const categoryStore = useCategoryStore();
+
 const { data: webstore } = await useAsyncData("webstore", () =>
     runtimeConfig.apiPublicKey
         ? webstoreStore.fetchWebstore()
         : Promise.resolve(null),
+);
+
+// Categories are used by every page and the nav, so load them once here
+await useAsyncData("categories", () =>
+    runtimeConfig.apiPublicKey
+        ? categoryStore.fetchCategories().catch(() => [])
+        : Promise.resolve([]),
 );
 
 const { setNumberFormat, locale } = useI18n();

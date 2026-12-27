@@ -1,60 +1,75 @@
 @use "../settings";
 
-// CSS custom properties so plain (non-SCSS) styles and inline styles can
-// use the same palette.
+// CSS custom properties so component styles can share one palette.
 :root {
   --bg: #{settings.$background-100};
-  --bg-raised: #{settings.$background-200};
-  --panel: #{settings.$c-100};
-  --panel-2: #{settings.$c-200};
+  --bg-soft: #{settings.$background-200};
+  --card: #{settings.$c-100};
+  --card-2: #{settings.$c-200};
+  --white: #ffffff;
   --line: #{settings.$c-300};
   --line-strong: #{settings.$c-400};
   --muted: #{settings.$c-500};
   --text-dim: #{settings.$c-600};
   --text-soft: #{settings.$c-700};
   --text: #{settings.$text-base-color};
-  --white: #{settings.$pure-white};
-  --accent: #{settings.$primary};
-  --accent-ink: #1a1200;
-  --success: #{settings.$success};
-  --danger: #{settings.$danger};
-  --radius: #{settings.$border-radius-base};
-  --radius-sm: 8px;
-  --font-display: "#{settings.$heading-font-family}", "Inter", system-ui, sans-serif;
-  --shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, 0.7);
-  --header-h: 68px;
+  --ink: #202027;
+  --brand: #{settings.$primary};
+  --brand-dark: #a8173a;
+  --brand-soft: #fde8ed;
+  --value: #1f8a5b;
+  --value-dark: #146343;
+  --discord: #2f9cf0;
+  --radius: 8px;
+  --radius-lg: 14px;
+  --font-display: "Montserrat", system-ui, sans-serif;
+  --font-logo: "Lilita One", "Montserrat", system-ui, sans-serif;
+  --page-w: 1100px;
+  // "Pressed block" bottom edge used on buttons and cards
+  --edge: 0 3px 0 rgba(0, 0, 0, 0.18);
+  --edge-soft: 0 3px 0 #d7d7df;
+
+  // Aliases used by the basket drawer
+  --panel: #ffffff;
+  --panel-2: var(--card-2);
+  --accent: var(--brand);
+  --accent-ink: #ffffff;
+  --success: var(--value);
+  --danger: var(--brand);
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--header-h) + 72px);
 }
 
 body {
   -webkit-font-smoothing: antialiased;
-  background:
-    radial-gradient(1200px 600px at 80% -10%, rgba(255, 178, 30, 0.06), transparent 60%),
-    var(--bg);
+  background: var(--bg);
+  color: var(--text);
 }
 
 ::selection {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--brand);
+  color: #fff;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  color: var(--white);
+.page {
+  width: 100%;
+  max-width: calc(var(--page-w) + 40px);
+  margin: 0 auto;
+  padding: 0 20px;
 }
 
 // Package descriptions come from Tebex as HTML
 .rich-text {
-  color: var(--text-soft);
-  line-height: 1.6;
-  font-size: 0.95rem;
+  color: var(--text-dim);
+  line-height: 1.75;
+  font-size: 0.8rem;
 
-  p { margin-bottom: 0.75em; }
-  ul { padding-left: 1.2em; margin-bottom: 0.75em; }
+  p { margin-bottom: 0.9em; }
+  strong, b { color: var(--text); font-weight: 700; }
+  ul { padding-left: 1.2em; margin-bottom: 0.9em; }
   li { margin-bottom: 0.25em; }
-  img { max-width: 100%; height: auto; border-radius: var(--radius-sm); }
-  a { color: var(--accent); }
+  img { max-width: 100%; height: auto; border-radius: var(--radius); }
+  a { color: var(--brand); }
 }

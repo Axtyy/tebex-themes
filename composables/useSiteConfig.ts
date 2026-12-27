@@ -9,23 +9,24 @@ export const useSiteConfig = () => {
     return computed(() => {
         const webstore = webstoreStore.webstore;
 
-        const rankCategoryIds = String(config.rankCategoryIds ?? "")
+        const tiers = String(config.quantityTiers ?? "")
             .split(",")
-            .map((id) => Number(id.trim()))
-            .filter((id) => !Number.isNaN(id) && id > 0);
+            .map((n) => parseInt(n.trim(), 10))
+            .filter((n) => n > 0);
 
         return {
             storeName:
                 (config.storeName as string) || webstore?.name || "Store",
             logoUrl: (config.logoUrl as string) || webstore?.logo || "",
-            tagline: config.tagline as string,
             serverIp: config.serverIp as string,
             discordUrl: config.discordUrl as string,
-            mainSiteUrl: config.mainSiteUrl as string,
-            heroImage: config.heroImage as string,
+            communityTagline: config.communityTagline as string,
+            currency: webstore?.currency ?? "USD",
             storeId: webstore?.id,
-            rankCategoryIds,
+            isMinecraft: !!webstore?.platform_type?.includes("Minecraft"),
             featuredPackageId: Number(config.featuredPackageId) || null,
+            bedrockPrefix: String(config.bedrockPrefix ?? ""),
+            quantityTiers: tiers.length ? tiers : [1],
         };
     });
 };

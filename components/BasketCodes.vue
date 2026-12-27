@@ -136,7 +136,7 @@ const remove = async (type: "coupon" | "creator", value: string) => {
         border-radius: 9px;
         border: 1px solid var(--line);
         background: var(--panel);
-        color: var(--white);
+        color: var(--text);
         font-size: 0.88rem;
         outline: none;
         transition: border-color 0.15s ease;
@@ -160,7 +160,7 @@ const remove = async (type: "coupon" | "creator", value: string) => {
         border-radius: 9px;
         border: 1px solid var(--line);
         background: var(--panel-2);
-        color: var(--white);
+        color: var(--text);
         font-weight: 700;
         font-size: 0.85rem;
         cursor: pointer;

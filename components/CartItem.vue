@@ -71,7 +71,7 @@ const emit = defineEmits<{
         font-size: 1rem;
         font-weight: $cart-item-name-font-weight;
         margin: 0 0 2px;
-        color: var(--white);
+        color: var(--text);
     }
 
     &__image {

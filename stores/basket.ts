@@ -160,9 +160,15 @@ export const useBasketStore = defineStore("basket", () => {
         // Check if the package requires variables to be set
         const pkg = await services.getPackage(packageId.toString());
 
-        if (pkg.variables && !variables) {
-            // Store the action to be performed after setting variables
-            await router.push(`/package/${packageId}/variables`);
+        if (pkg.variables?.length && !variables) {
+            // Ask for the package's variables first
+            await router.push({
+                query: {
+                    ...router.currentRoute.value.query,
+                    package: String(packageId),
+                    view: "variables",
+                },
+            });
             return;
         }
 

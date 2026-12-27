@@ -1,30 +1,29 @@
 <template>
-    <div class="layout layout--default">
+    <div class="layout">
         <Header />
 
-        <MenuSidebar />
-
-        <CartSidebar />
-
-        <div class="w-100 container--fluid">
+        <main class="layout__main">
             <slot />
-        </div>
+        </main>
 
         <Footer />
+
+        <CartSidebar />
+        <PackageModal />
+        <LoginModal />
     </div>
 </template>
 
 <style lang="scss" scoped>
-@use "~/assets/styles/settings" as *;
-
 .layout {
     position: relative;
-    &--default {
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        align-items: center;
-        min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+
+    &__main {
+        flex: 1;
+        width: 100%;
     }
 }
 </style>

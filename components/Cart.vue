@@ -56,7 +56,7 @@ const emit = defineEmits<{
     font-size: 0.9rem;
 
     strong {
-        color: var(--white);
+        color: var(--text);
         font-size: 1rem;
     }
 }

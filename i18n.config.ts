@@ -20,76 +20,78 @@ export default defineI18nConfig(() => ({
     },
     messages: {
         "en-US": {
-            header: {
+            nav: {
+                home: "Home",
                 store: "Store",
-                packages: "Packages",
-            },
-            index: {
+                discord: "Discord",
+                currency: "Currency",
+                currency_hint:
+                    "Prices are shown in the store currency. You can pay in your own currency at checkout.",
                 categories: "Store categories",
-                category_eyebrow: "Shop",
-                empty: "No packages are available right now. Check back soon!",
-                hero: {
-                    eyebrow: "Official store",
-                    title_suffix: "Store",
-                    instant: "Delivered in-game within minutes",
-                    gift: "Gift any package to a friend",
-                    support: "Every purchase supports the server",
-                },
             },
-            ranks: {
-                eyebrow: "Ranks",
-                most_popular: "Most popular",
-                more_perks: "+{n} more perk | +{n} more perks",
-                compare: "Compare all perks",
-                hide_compare: "Hide comparison",
-                perk: "Perk",
+            hero: {
+                play_now: "Play now",
+                copy_ip: "Copy IP",
+                discord: "Discord",
+                join_now: "Join now",
+            },
+            home: {
+                featured: "Featured package",
+                click_to_view: "Click to view",
+                empty: "No packages are available right now. Check back soon!",
+                community_eyebrow: "The {name} community",
+                recent_purchases: "Recent purchases",
+                goal_progress: "{percent}% / 100% completed",
             },
             package: {
-                sale: "Sale",
-                subscription: "per period",
-                view: "View {name}",
-                less: "Decrease quantity",
-                more: "Increase quantity",
+                value: "{value} value",
+                click_for_details: "Click to view more details",
+                standard_price: "Standard price",
+                save: "Save {pct}% · {amount}",
+            },
+            login: {
+                title: "Welcome, player!",
+                subtitle: "Enter your {game} username to shop.",
+                signed_in_title: "You're signed in",
+                edition: "Choose your edition",
+                java: "Java Edition",
+                bedrock: "Bedrock Edition",
+                username_label: "{game} username",
+                placeholder: "Your in-game name",
+                java_hint:
+                    "Enter your Java username exactly as it appears in game.",
+                bedrock_hint:
+                    "Enter your Bedrock gamertag. We add the Bedrock prefix for you.",
+                failed: "Couldn't log in with that username. Please try again.",
             },
             setup: {
                 title: "Connect your Tebex store",
-                body: "This storefront needs your Tebex public token. Add it to your .env file (or your host's environment variables) and restart.",
+                body: "This storefront needs your Tebex public token. Add it to your .env file (or your host's environment variables) and rebuild.",
                 hint: "Find it in the Tebex creator panel under Integrations > API keys.",
             },
             buttons: {
                 checkout: "Checkout",
-                add_to_cart: "Add to basket",
+                add_to_cart: "Add to cart",
                 add_another: "Add another",
-                add_gift_to_cart: "Add gift to basket",
-                buy_rank: "Buy rank",
-                in_basket: "In basket",
+                add_gift_to_cart: "Add gift to cart",
+                in_basket: "In cart",
+                view_details: "View details",
                 gift: "Gift",
-                login: "Login",
+                login: "Sign in",
                 logout: "Log out",
+                continue: "Continue",
                 copied: "Copied!",
                 copy_ip: "Copy server IP",
-                play_now: "Play now",
-                home: "Website",
-                menu: "Menu",
+                back: "Back",
                 close: "Close",
                 apply: "Apply",
                 remove: "Remove",
             },
             auth: {
-                login: {
-                    title: "Enter your {gameTypeName} username",
-                },
-                logout: {
-                    title: "Are you sure you want to log out?",
-                },
                 login_redirect: {
-                    title: "Choose how to log in",
-                    method: "Login with {name}",
+                    title: "Choose how to sign in",
+                    method: "Sign in with {name}",
                 },
-                login_complete: {
-                    title: "Logged in successfully",
-                },
-                username: "Username",
             },
             gift: {
                 input_placeholder: "Recipient {gameTypeName} username",
@@ -100,10 +102,6 @@ export default defineI18nConfig(() => ({
                     "You are not allowed to purchase this package",
             },
             footer: {
-                join_our_discord: "Join our Discord",
-                website: "Website",
-                cta_title: "See you in-game",
-                cta_body: "Copy the IP, hop on and enjoy your new perks.",
                 copyright: "© {year} {storeName}. All rights reserved.",
                 not_affiliated:
                     "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.",
@@ -117,17 +115,14 @@ export default defineI18nConfig(() => ({
             },
             messages: {
                 success: {
-                    added_to_cart: "{name} added to your basket",
-                    removed_from_cart: "{name} removed from your basket",
+                    added_to_cart: "{name} added to your cart",
+                    removed_from_cart: "{name} removed from your cart",
                     code_applied: "Code applied",
                 },
             },
-            sidebar: {
-                menu: "Menu",
-            },
             titles: {
                 home: "Store",
-                login: "Login",
+                login: "Sign in",
                 package: "{name}",
             },
             checkout: {
@@ -138,10 +133,10 @@ export default defineI18nConfig(() => ({
                 },
             },
             cart: {
-                title: "Basket",
+                title: "Cart",
                 items: "No items | 1 item | {n} items",
-                empty: "Your basket is empty",
-                empty_hint: "Pick a rank or package to get started.",
+                empty: "Your cart is empty",
+                empty_hint: "Pick a package to get started.",
                 subtotal: "Subtotal",
                 tax: "Tax",
                 total: "Total",

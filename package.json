@@ -8,7 +8,9 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "build:cf": "NITRO_PRESET=cloudflare-pages nuxt build",
+    "preview:cf": "npx wrangler pages dev dist"
   },
   "dependencies": {
     "@nuxt/image": "^1.6.0",
